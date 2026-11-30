@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petits Malins</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #E6F3FF;
+  --ink: #26264A;
+  --card: #FFFFFF;
+  --sun: #FFC83D;
+  --coral: #FF6B5B;
+  --sky: #2F9BF0;
+  --leaf: #2FBF71;
+  --grape: #8A63F0;
+  --font-display: "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; background: none; padding: 0; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.app { max-width: 640px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+/* Barre supérieure */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; }
+.bar-group { display: flex; align-items: center; gap: 8px; }
+.round-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: 0 4px 0 rgba(38,38,74,.18); flex: none; transition: transform .1s, background .2s; }
+.round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(38,38,74,.18); }
+.round-btn.active-music { background: #FFF5D6; outline: 3px solid var(--sun); }
+.round-btn svg { width: 26px; height: 26px; }
+.score { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 800; font-size: 1.65rem; background: var(--card); border-radius: 999px; padding: 5px 18px 5px 12px; box-shadow: 0 4px 0 rgba(38,38,74,.18); }
+.score svg { width: 28px; height: 28px; }
+.dots { display: flex; gap: 8px; align-items: center; }
+.dot { width: 16px; height: 16px; border-radius: 50%; background: rgba(38,38,74,.18); }
+.dot.done { background: var(--sun); }
+.dot.now { background: var(--card); outline: 3px solid var(--ink); }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* Accueil & Illustration Héro */
+.hero-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFF 100%);
+  border-radius: 28px;
+  padding: 12px 14px 10px;
+  box-shadow: 0 6px 0 rgba(38,38,74,.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.hello { text-align: center; }
+.hello h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 7.5vw, 2.75rem); margin: 0; line-height: 1.02; text-wrap: balance; }
+.hello p { margin: 2px 0 0; font-size: 1rem; opacity: .78; text-wrap: balance; }
+.hero-scene { width: 100%; max-width: 310px; height: auto; display: block; margin: -2px auto; }
+
+.crew { display: flex; justify-content: center; gap: 4px; width: 100%; }
+.crew svg { width: 15.5%; max-width: 78px; height: auto; filter: drop-shadow(0 3px 0 rgba(38,38,74,.12)); }
+
+.tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(96px, 1fr); gap: 12px; }
+.tile { border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #fff; box-shadow: 0 7px 0 rgba(38,38,74,.2); min-width: 0; padding: 8px; }
+.tile:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(38,38,74,.2); }
+.tile svg { width: 52%; max-height: 58%; }
+.tile span { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.25rem, 5.5vw, 1.8rem); line-height: 1; }
+.t-col { background: var(--coral); } .t-cnt { background: var(--sky); } .t-shp { background: var(--grape); } .t-let { background: var(--leaf); }
+.t-fr { grid-column: 1 / -1; flex-direction: row; gap: 12px; background: var(--sun); color: var(--ink); }
+.t-fr .fr-avatars { display: flex; align-items: center; gap: 2px; }
+.t-fr svg { width: 54px; height: 64px; max-height: none; }
+
+.ans.char { place-items: end center; padding-top: 6px; }
+.ans.char svg { width: 92%; height: 96%; }
+
+/* Zone de question */
+.ask { background: var(--card); border-radius: 28px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 6px 0 rgba(38,38,74,.15); }
+.say { display: flex; align-items: center; gap: 12px; width: 100%; justify-content: center; }
+.say p { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.35rem, 6vw, 2rem); line-height: 1.2; text-wrap: balance; text-align: center; }
+.stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 0; }
+.balloon { width: 74px; height: 96px; display: block; }
+.balloon:active { transform: scale(.92); }
+.answers { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.ans { min-height: 120px; border-radius: 28px; background: var(--card); display: grid; place-items: center; box-shadow: 0 8px 0 rgba(38,38,74,.2); font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 16vw, 5.5rem); line-height: 1; overflow: hidden; }
+.ans:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(38,38,74,.2); }
+.ans svg { width: 72%; height: 72%; }
+.ans.swatch { border: 6px solid var(--card); }
+.ans.ok { animation: hop .6s ease; outline: 6px solid var(--leaf); outline-offset: 2px; }
+.ans.no { animation: shake .45s ease; }
+@keyframes hop { 30% { transform: scale(1.12) rotate(-2deg); } 60% { transform: scale(.97) rotate(2deg); } }
+@keyframes shake { 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+
+/* Récompense */
+.pop { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20; }
+.pop-in { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: pop 1.1s ease forwards; }
+.pop-in svg { height: auto; filter: drop-shadow(0 8px 0 rgba(38,38,74,.2)); }
+.pop-in > svg:nth-of-type(1) { width: min(42vw, 195px); }
+.pop-in > svg:nth-of-type(2) { width: min(20vw, 96px); margin-top: -6px; }
+.bubble { background: #fff; color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 8vw, 2.6rem); padding: 6px 22px; border-radius: 999px; box-shadow: 0 6px 0 rgba(38,38,74,.2); }
+@keyframes pop { 0% { transform: scale(.2) rotate(-30deg); opacity: 0; } 35% { transform: scale(1.15) rotate(8deg); opacity: 1; } 70% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+
+/* Écran de fin */
+.finish { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.finish h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 4rem); margin: 0; line-height: 1; }
+.finish .row { display: flex; gap: 8px; }
+.finish .row svg { width: clamp(44px, 14vw, 72px); animation: hop .7s ease both; }
+.finish .row svg:nth-child(2) { animation-delay: .1s; } .finish .row svg:nth-child(3) { animation-delay: .2s; } .finish .row svg:nth-child(4) { animation-delay: .3s; } .finish .row svg:nth-child(5) { animation-delay: .4s; }
+.big { font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; color: #fff; background: var(--leaf); border-radius: 999px; padding: 13px 34px; box-shadow: 0 7px 0 rgba(38,38,74,.25); }
+.big.alt { background: var(--sky); }
+.big:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(38,38,74,.25); }
+.finish .kids { display: flex; justify-content: center; gap: 6px; }
+.finish .kids svg { width: clamp(68px, 21vw, 115px); height: auto; animation: hop .8s ease both; animation-delay: .5s; }
+.foot { text-align: center; font-size: .82rem; opacity: .68; text-wrap: balance; margin: 0; }
+
+@media (max-width: 420px) {
+  .ans { min-height: 108px; }
+  .balloon { width: 60px; height: 80px; }
+  .hero-scene { max-width: 260px; }
+}
+@media (max-height: 660px) {
+  .balloon { width: 52px; height: 70px; }
+  .ans { min-height: 96px; }
+  .ask { padding: 12px; gap: 8px; }
+  .hero-scene { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script>
+(function () {
+  var COLORS = [
+    { id: 'rouge', hex: '#E53935', say: 'le rouge' },
+    { id: 'bleu', hex: '#1E88E5', say: 'le bleu' },
+    { id: 'jaune', hex: '#FDD835', say: 'le jaune' },
+    { id: 'vert', hex: '#43A047', say: 'le vert' },
+    { id: 'orange', hex: '#FB8C00', say: "l'orange" },
+    { id: 'violet', hex: '#8E24AA', say: 'le violet' },
+    { id: 'rose', hex: '#F06292', say: 'le rose' }
+  ];
+  var SHAPES = [
+    { id: 'cercle', say: 'le cercle', svg: '<circle cx="50" cy="50" r="40"/>' },
+    { id: 'carre', say: 'le carré', svg: '<rect x="12" y="12" width="76" height="76" rx="6"/>' },
+    { id: 'triangle', say: 'le triangle', svg: '<polygon points="50,10 92,86 8,86"/>' },
+    { id: 'etoile', say: "l'étoile", svg: '<polygon points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38"/>' }
+  ];
+  var LETTERS = ['A', 'B', 'L', 'M', 'O', 'P', 'S', 'T'];
+  var PRAISE = ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Magnifique !'];
+  var ROUNDS = 5;
+  var STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon fill="#FFC83D" stroke="#E5A400" stroke-width="4" stroke-linejoin="round" points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38"/></svg>';
+
+  /* Les 6 personnages africains inspirés fidèlement des illustrations */
+  var CHARS = [
+    {
+      id: 'awa',
+      name: 'Awa',
+      skin: '#7A4933',
+      skinShade: '#623826',
+      hair: 'braids',
+      outfitType: 'dress',
+      mainColor: '#F57C00',
+      trimColor: '#FFD54F',
+      accentColor: '#E53935',
+      outfitLabel: 'orange'
+    },
+    {
+      id: 'koffi',
+      name: 'Koffi',
+      skin: '#683D2A',
+      skinShade: '#522E1F',
+      hair: 'fade',
+      outfitType: 'dashiki',
+      mainColor: '#2E9E5B',
+      trimColor: '#FFC83D',
+      accentColor: '#E53935',
+      outfitLabel: 'verte'
+    },
+    {
+      id: 'adjoua',
+      name: 'Adjoua',
+      skin: '#73442F',
+      skinShade: '#5C3422',
+      hair: 'puffs',
+      outfitType: 'pagneRed',
+      mainColor: '#E53935',
+      trimColor: '#2E9E5B',
+      accentColor: '#FFC83D',
+      outfitLabel: 'rouge'
+    },
+    {
+      id: 'yao',
+      name: 'Yao',
+      skin: '#5E3624',
+      skinShade: '#4A281A',
+      hair: 'shortFade',
+      outfitType: 'dashiki',
+      mainColor: '#FDD835',
+      trimColor: '#E53935',
+      accentColor: '#2E9E5B',
+      outfitLabel: 'jaune'
+    },
+    {
+      id: 'aya',
+      name: 'Aya',
+      skin: '#85523A',
+      skinShade: '#6B3F2B',
+      hair: 'braidsBuns',
+      outfitType: 'rufflePink',
+      mainColor: '#EC407A',
+      trimColor: '#FFD54F',
+      accentColor: '#29B6F6',
+      outfitLabel: 'rose'
+    },
+    {
+      id: 'moussa',
+      name: 'Moussa',
+      skin: '#6C3F2C',
+      skinShade: '#542F20',
+      hair: 'fade',
+      outfitType: 'dashiki',
+      mainColor: '#1E88E5',
+      trimColor: '#FFC83D',
+      accentColor: '#FB8C00',
+      outfitLabel: 'bleue'
+    }
+  ];
+
+  /* Générateur SVG détaillé pour chaque personnage dans un style livre illustré chaleureux */
+  function charSvg(c, cls) {
+    var H = '#24140E';
+    var H2 = '#3A2117';
+    var back = '';
+    var front = '';
+    var outfit = '';
+
+    /* Coiffures détaillées avec tresses et perles colorées */
+    if (c.hair === 'braids') {
+      back =
+        '<path d="M23 42 Q16 62 15 80" stroke="' + H + '" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M27 46 Q21 66 21 84" stroke="' + H + '" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+        '<path d="M77 42 Q84 62 85 80" stroke="' + H + '" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M73 46 Q79 66 79 84" stroke="' + H + '" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+        /* Perles colorées au bout des tresses */
+        '<circle cx="15" cy="79" r="3.4" fill="#E53935"/><circle cx="15" cy="85" r="3.4" fill="#FFC83D"/>' +
+        '<circle cx="21" cy="83" r="3.2" fill="#29B6F6"/><circle cx="21" cy="89" r="3.2" fill="#43A047"/>' +
+        '<circle cx="85" cy="79" r="3.4" fill="#29B6F6"/><circle cx="85" cy="85" r="3.4" fill="#FFC83D"/>' +
+        '<circle cx="79" cy="83" r="3.2" fill="#E53935"/><circle cx="79" cy="89" r="3.2" fill="#43A047"/>';
+      front =
+        '<path d="M24 44 Q24 16 50 15 Q76 16 76 44 Q67 28 50 28 Q33 28 24 44Z" fill="' + H + '"/>' +
+        '<path d="M33 22 Q41 18 44 26 M50 17 L50 26 M67 22 Q59 18 56 26" stroke="' + H2 + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+    } else if (c.hair === 'puffs') {
+      back =
+        '<circle cx="23" cy="24" r="14" fill="' + H + '"/>' +
+        '<circle cx="77" cy="24" r="14" fill="' + H + '"/>' +
+        /* Élastiques & perles */
+        '<circle cx="31" cy="31" r="3.3" fill="#E53935"/><circle cx="27" cy="34" r="3.3" fill="#FFC83D"/><circle cx="34" cy="27" r="3" fill="#29B6F6"/>' +
+        '<circle cx="69" cy="31" r="3.3" fill="#29B6F6"/><circle cx="73" cy="34" r="3.3" fill="#FFC83D"/><circle cx="66" cy="27" r="3" fill="#E53935"/>';
+      front =
+        '<path d="M24 43 Q25 17 50 16 Q75 17 76 43 Q66 28 50 28 Q34 28 24 43Z" fill="' + H + '"/>' +
+        '<path d="M36 21 L40 27 M50 18 L50 26 M64 21 L60 27" stroke="' + H2 + '" stroke-width="2" stroke-linecap="round"/>';
+    } else if (c.hair === 'braidsBuns') {
+      back =
+        '<circle cx="24" cy="25" r="11" fill="' + H + '"/>' +
+        '<circle cx="76" cy="25" r="11" fill="' + H + '"/>' +
+        '<circle cx="50" cy="14" r="9.5" fill="' + H + '"/>' +
+        '<circle cx="31" cy="31" r="3" fill="#FFC83D"/><circle cx="69" cy="31" r="3" fill="#29B6F6"/>';
+      front =
+        '<path d="M24 43 Q25 17 50 16 Q75 17 76 43 Q66 28 50 28 Q34 28 24 43Z" fill="' + H + '"/>';
+    } else if (c.hair === 'fade') {
+      front =
+        '<path d="M24 42 Q22 14 50 13 Q78 14 76 42 Q74 31 68 29 Q50 25 32 29 Q26 31 24 42Z" fill="' + H + '"/>' +
+        '<path d="M26 36 Q28 28 34 27 M66 27 Q72 28 74 36" stroke="' + H2 + '" stroke-width="2.5" fill="none"/>';
+    } else {
+      front =
+        '<path d="M25 41 Q25 16 50 15 Q75 16 75 41 Q67 28 50 28 Q33 28 25 41Z" fill="' + H + '"/>';
+    }
+
+    /* Tenues africaines (Dashiki brodé ou Robe Wax à motifs géométriques) */
+    if (c.outfitType === 'dashiki') {
+      outfit =
+        '<rect x="13" y="77" width="74" height="45" rx="22" fill="' + c.mainColor + '"/>' +
+        /* Bandes verticales traditionnelles */
+        '<rect x="24" y="77" width="7" height="43" fill="' + c.trimColor + '" opacity=".9"/>' +
+        '<rect x="69" y="77" width="7" height="43" fill="' + c.trimColor + '" opacity=".9"/>' +
+        '<line x1="27.5" y1="78" x2="27.5" y2="119" stroke="' + c.accentColor + '" stroke-width="2.2" stroke-dasharray="4 4"/>' +
+        '<line x1="72.5" y1="78" x2="72.5" y2="119" stroke="' + c.accentColor + '" stroke-width="2.2" stroke-dasharray="4 4"/>' +
+        /* Col en V brodé Dashiki */
+        '<path d="M36 77 L50 99 L64 77Z" fill="' + c.skinShade + '"/>' +
+        '<path d="M33 77 L50 103 L67 77" fill="none" stroke="' + c.trimColor + '" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M36 77 L50 99 L64 77" fill="none" stroke="' + c.accentColor + '" stroke-width="2" stroke-linejoin="round"/>';
+    } else {
+      /* Robe / Tenue Wax colorée avec col rond et motifs zig-zag */
+      outfit =
+        '<rect x="14" y="77" width="72" height="45" rx="22" fill="' + c.mainColor + '"/>' +
+        /* Volant ou motif géométrique Wax */
+        '<path d="M18 96 L28 90 L38 96 L48 90 L58 96 L68 90 L78 96 L84 92" fill="none" stroke="' + c.trimColor + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M16 108 L26 102 L36 108 L46 102 L56 108 L66 102 L76 108 L84 103" fill="none" stroke="' + c.accentColor + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="33" cy="99" r="2.6" fill="#fff"/><circle cx="53" cy="99" r="2.6" fill="#fff"/><circle cx="73" cy="99" r="2.6" fill="#fff"/>' +
+        /* Encolure bordée */
+        '<path d="M36 77 Q50 93 64 77Z" fill="' + c.skinShade + '"/>' +
+        '<path d="M35 77 Q50 95 65 77" fill="none" stroke="' + c.trimColor + '" stroke-width="3.5" stroke-linecap="round"/>';
+    }
+
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 100 120" aria-hidden="true">' +
+      back +
+      /* Cou et tenue */
+      '<rect x="42" y="63" width="16" height="17" rx="6" fill="' + c.skinShade + '"/>' +
+      outfit +
+      /* Oreilles */
+      '<circle cx="24" cy="49" r="5.5" fill="' + c.skin + '"/><circle cx="76" cy="49" r="5.5" fill="' + c.skin + '"/>' +
+      (c.outfitType !== 'dashiki' ? '<circle cx="24" cy="53" r="2.2" fill="#FFC83D"/><circle cx="76" cy="53" r="2.2" fill="#FFC83D"/>' : '') +
+      /* Visage doux et rond */
+      '<ellipse cx="50" cy="46" rx="26" ry="27.5" fill="' + c.skin + '"/>' +
+      front +
+      /* Sourcils expressifs */
+      '<path d="M33 38 Q39 35 44 38" fill="none" stroke="' + H + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M56 38 Q61 35 67 38" fill="none" stroke="' + H + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      /* Grands yeux pétillants */
+      '<ellipse cx="39.5" cy="47" rx="5.2" ry="5.8" fill="#FFFFFF"/>' +
+      '<ellipse cx="60.5" cy="47" rx="5.2" ry="5.8" fill="#FFFFFF"/>' +
+      '<circle cx="40.2" cy="47.8" r="3.6" fill="#23120B"/>' +
+      '<circle cx="59.8" cy="47.8" r="3.6" fill="#23120B"/>' +
+      '<circle cx="41.4" cy="46.2" r="1.4" fill="#FFFFFF"/>' +
+      '<circle cx="61" cy="46.2" r="1.4" fill="#FFFFFF"/>' +
+      /* Petit nez */
+      '<ellipse cx="50" cy="54" rx="2.8" ry="1.9" fill="' + c.skinShade + '"/>' +
+      /* Joues rosées */
+      '<ellipse cx="32.5" cy="56.5" rx="4.8" ry="3.2" fill="#E57373" opacity=".35"/>' +
+      '<ellipse cx="67.5" cy="56.5" rx="4.8" ry="3.2" fill="#E57373" opacity=".35"/>' +
+      /* Grand sourire joyeux */
+      '<path d="M40.5 58.5 Q50 70 59.5 58.5 Z" fill="#7A1C1C"/>' +
+      '<path d="M44 63.5 Q50 67.5 56 63.5 Q50 60.5 44 63.5 Z" fill="#FF8A80"/>' +
+      '</svg>';
+  }
+
+  /* Scène d'accueil illustrée inspirée de l'image 1 : Awa et Koffi assis avec leur tablette magique aux ballons */
+  function heroSceneSvg() {
+    return '<svg class="hero-scene" viewBox="0 0 320 155" aria-hidden="true">' +
+      /* Étoiles et étincelles décoratives */
+      '<polygon points="160,8 163,16 171,16 165,21 167,29 160,24 153,29 155,21 149,16 157,16" fill="#FFC83D"/>' +
+      '<polygon points="62,22 64,28 70,28 65,32 67,38 62,34 57,38 59,32 54,28 60,28" fill="#4FC3F7"/>' +
+      '<polygon points="258,20 260,26 266,26 261,30 263,36 258,32 253,36 255,30 250,26 256,26" fill="#FF8A65"/>' +
+      '<circle cx="112" cy="18" r="3" fill="#FFC83D"/><circle cx="208" cy="18" r="3" fill="#81C784"/>' +
+      /* Feuillages doux en arrière-plan */
+      '<ellipse cx="44" cy="116" rx="22" ry="10" transform="rotate(-25 44 116)" fill="#B3E5FC"/>' +
+      '<ellipse cx="276" cy="116" rx="22" ry="10" transform="rotate(25 276 116)" fill="#FFE0B2"/>' +
+      /* Ombre au sol */
+      '<ellipse cx="160" cy="144" rx="122" ry="9" fill="#CBE3FA"/>' +
+
+      /* === AWA (à gauche, robe orange wax & tresses à perles) === */
+      '<g transform="translate(36, 18)">' +
+        /* Tresses arrière */
+        '<path d="M28 46 Q18 68 17 86" stroke="#24140E" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M33 50 Q24 72 24 90" stroke="#24140E" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="17" cy="86" r="3.2" fill="#E53935"/><circle cx="17" cy="91" r="3.2" fill="#FFC83D"/>' +
+        '<circle cx="24" cy="90" r="3" fill="#29B6F6"/><circle cx="24" cy="95" r="3" fill="#43A047"/>' +
+        /* Robe orange wax */
+        '<path d="M26 78 L82 78 L92 118 L18 118 Z" fill="#F57C00"/>' +
+        '<path d="M22 96 L34 90 L46 96 L58 90 L70 96 L82 90" fill="none" stroke="#FFD54F" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M20 109 L32 103 L44 109 L56 103 L68 109 L84 103" fill="none" stroke="#E53935" stroke-width="3" stroke-linejoin="round"/>' +
+        /* Jambes croisées & chaussures corail */
+        '<ellipse cx="38" cy="120" rx="18" ry="7" fill="#7A4933"/>' +
+        '<ellipse cx="52" cy="121" rx="13" ry="6.5" fill="#FF7043"/>' +
+        /* Tête Awa */
+        '<circle cx="54" cy="48" r="26" fill="#7A4933"/>' +
+        '<path d="M28 46 Q29 18 54 17 Q79 18 80 46 Q70 30 54 30 Q38 30 28 46Z" fill="#24140E"/>' +
+        '<circle cx="29" cy="54" r="2.2" fill="#FFC83D"/>' +
+        /* Yeux regardant la tablette */
+        '<ellipse cx="46" cy="48" rx="4.8" ry="5.4" fill="#fff"/><circle cx="47.5" cy="49" r="3.2" fill="#23120B"/><circle cx="48.5" cy="47.5" r="1.2" fill="#fff"/>' +
+        '<ellipse cx="65" cy="48" rx="4.8" ry="5.4" fill="#fff"/><circle cx="66.5" cy="49" r="3.2" fill="#23120B"/><circle cx="67.5" cy="47.5" r="1.2" fill="#fff"/>' +
+        '<ellipse cx="39" cy="56" rx="4.5" ry="3" fill="#E57373" opacity=".35"/>' +
+        '<path d="M48 58 Q56 68 64 58 Z" fill="#7A1C1C"/>' +
+      '</g>' +
+
+      /* === KOFFI (à droite, tunique verte dashiki) === */
+      '<g transform="translate(176, 16)">' +
+        /* Tunique verte dashiki */
+        '<path d="M24 80 L80 80 L88 120 L16 120 Z" fill="#2E9E5B"/>' +
+        '<rect x="33" y="80" width="6.5" height="40" fill="#FFC83D"/>' +
+        '<rect x="65" y="80" width="6.5" height="40" fill="#FFC83D"/>' +
+        '<path d="M42 80 L52 98 L62 80" fill="none" stroke="#FFC83D" stroke-width="4.5" stroke-linejoin="round"/>' +
+        /* Baskets jaunes */
+        '<ellipse cx="34" cy="122" rx="14" ry="7" fill="#FBC02D"/>' +
+        '<path d="M22 123 L46 123" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' +
+        /* Tête Koffi */
+        '<circle cx="52" cy="48" r="26.5" fill="#683D2A"/>' +
+        '<path d="M26 44 Q24 15 52 14 Q80 15 78 44 Q74 31 52 29 Q30 31 26 44Z" fill="#24140E"/>' +
+        /* Yeux regardant la tablette */
+        '<ellipse cx="41" cy="49" rx="4.8" ry="5.4" fill="#fff"/><circle cx="39.5" cy="50" r="3.2" fill="#23120B"/><circle cx="40.5" cy="48.5" r="1.2" fill="#fff"/>' +
+        '<ellipse cx="60" cy="49" rx="4.8" ry="5.4" fill="#fff"/><circle cx="58.5" cy="50" r="3.2" fill="#23120B"/><circle cx="59.5" cy="48.5" r="1.2" fill="#fff"/>' +
+        '<ellipse cx="67" cy="57" rx="4.5" ry="3" fill="#E57373" opacity=".35"/>' +
+        '<path d="M43 59 Q51 69 59 59 Z" fill="#7A1C1C"/>' +
+      '</g>' +
+
+      /* === TABLETTE MAGIQUE AU CENTRE AVEC BALLONS === */
+      '<g transform="translate(116, 86)">' +
+        '<rect x="0" y="0" width="88" height="54" rx="9" fill="#455A75" stroke="#26264A" stroke-width="2.5"/>' +
+        '<rect x="6" y="5" width="76" height="44" rx="5" fill="#81D4FA"/>' +
+        /* Petits ballons colorés sur l'écran */
+        '<ellipse cx="22" cy="21" rx="6" ry="7.5" fill="#FF6B5B"/><line x1="22" y1="28.5" x2="22" y2="39" stroke="#fff" stroke-width="1.2"/>' +
+        '<ellipse cx="44" cy="18" rx="7" ry="8.5" fill="#FFC83D"/><line x1="44" y1="26.5" x2="44" y2="39" stroke="#fff" stroke-width="1.2"/>' +
+        '<ellipse cx="66" cy="22" rx="6" ry="7.5" fill="#8A63F0"/><line x1="66" y1="29.5" x2="66" y2="39" stroke="#fff" stroke-width="1.2"/>' +
+        '<circle cx="33" cy="32" r="4.5" fill="#2FBF71"/><circle cx="55" cy="33" r="4.5" fill="#EC407A"/>' +
+        /* Petites mains tenant la tablette */
+        '<rect x="-5" y="18" width="11" height="14" rx="5.5" fill="#7A4933"/>' +
+        '<rect x="82" y="18" width="11" height="14" rx="5.5" fill="#683D2A"/>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function crewHtml() {
+    return '<div class="crew">' + CHARS.map(function (c) { return charSvg(c); }).join('') + '</div>';
+  }
+  function crewIcon() {
+    return '<div class="fr-avatars">' + [CHARS[0], CHARS[1], CHARS[2]].map(function (c) { return charSvg(c); }).join('') + '</div>';
+  }
+
+  /* =========================================================
+     AUDIO : EFFETS SONORES + MUSIQUE DE FOND AFRICAINE DOUCE
+     (Balafon / Kalimba pentatonique + Djembé léger)
+     ========================================================= */
+  var audioCtx = null;
+  var sound = true;
+  var musicOn = true;
+  var musicTimer = null;
+  var musicStarted = false;
+  var stepIndex = 0;
+
+  function getAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  /* Note boisée type Balafon / Kalimba africain */
+  function playBalafonNote(ctx, freq, time, duration, volume) {
+    if (!freq) return;
+    var osc1 = ctx.createOscillator();
+    var osc2 = ctx.createOscillator();
+    var gain = ctx.createGain();
+
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, time);
+
+    /* Harmonique d'octave pour le timbre chaud du balafon */
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 2, time);
+
+    var harmGain = ctx.createGain();
+    harmGain.gain.setValueAtTime(0.18, time);
+    harmGain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(volume, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+    osc1.connect(gain);
+    osc2.connect(harmGain);
+    harmGain.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + duration + 0.02);
+    osc2.stop(time + duration + 0.02);
+  }
+
+  /* Percussion douce type Djembé / Shaker */
+  function playDjembeTap(ctx, time, isBass, volume) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    if (isBass) {
+      osc.frequency.setValueAtTime(135, time);
+      osc.frequency.exponentialRampToValueAtTime(62, time + 0.14);
+    } else {
+      osc.frequency.setValueAtTime(290, time);
+      osc.frequency.exponentialRampToValueAtTime(140, time + 0.08);
+    }
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(volume, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + (isBass ? 0.16 : 0.09));
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(time);
+    osc.stop(time + 0.18);
+  }
+
+  /* Mélodie pentatonique africaine joyeuse en Fa majeur (F4, G4, A4, C5, D5, F5) */
+  var MELODY_STEPS = [
+    { m: 349.23, b: 174.61, d: 'bass' }, // Fa
+    { m: 440.00, b: 0,      d: '' },     // La
+    { m: 523.25, b: 0,      d: 'slap' }, // Do
+    { m: 587.33, b: 261.63, d: '' },     // Ré
+    { m: 523.25, b: 0,      d: 'bass' }, // Do
+    { m: 440.00, b: 0,      d: '' },     // La
+    { m: 392.00, b: 196.00, d: 'slap' }, // Sol
+    { m: 440.00, b: 0,      d: 'slap' }, // La
+
+    { m: 523.25, b: 174.61, d: 'bass' }, // Do
+    { m: 587.33, b: 0,      d: '' },     // Ré
+    { m: 698.46, b: 0,      d: 'slap' }, // Fa aigu
+    { m: 587.33, b: 261.63, d: '' },     // Ré
+    { m: 523.25, b: 0,      d: 'bass' }, // Do
+    { m: 440.00, b: 0,      d: '' },     // La
+    { m: 392.00, b: 196.00, d: 'slap' }, // Sol
+    { m: 349.23, b: 0,      d: '' }      // Fa
+  ];
+
+  function tickMusic() {
+    if (!musicOn) return;
+    try {
+      var ctx = getAudio();
+      if (!ctx || ctx.state !== 'running') return;
+      var now = ctx.currentTime + 0.02;
+      var step = MELODY_STEPS[stepIndex % MELODY_STEPS.length];
+
+      /* Mélodie balafon douce (volume discret pour ne pas gêner l'enfant) */
+      playBalafonNote(ctx, step.m, now, 0.42, 0.055);
+      /* Basse kalimba chaleureuse */
+      if (step.b) {
+        playBalafonNote(ctx, step.b, now, 0.55, 0.042);
+      }
+      /* Rythme djembé léger */
+      if (step.d === 'bass') {
+        playDjembeTap(ctx, now, true, 0.045);
+      } else if (step.d === 'slap') {
+        playDjembeTap(ctx, now, false, 0.028);
+      }
+      stepIndex++;
+    } catch (e) {}
+  }
+
+  function startBackgroundMusic() {
+    if (musicTimer) return;
+    musicStarted = true;
+    tickMusic();
+    musicTimer = setInterval(tickMusic, 310);
+  }
+
+  function stopBackgroundMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  /* Démarre automatiquement la musique africaine dès le 1er geste sur l'écran */
+  function unlockAudioOnFirstGesture() {
+    getAudio();
+    if (musicOn && !musicStarted) {
+      startBackgroundMusic();
+    }
+    document.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+    document.removeEventListener('keydown', unlockAudioOnFirstGesture);
+  }
+  document.addEventListener('pointerdown', unlockAudioOnFirstGesture);
+  document.addEventListener('keydown', unlockAudioOnFirstGesture);
+
+  function playWinSound() {
+    if (!sound) return;
+    try {
+      var ctx = getAudio();
+      if (!ctx) return;
+      var notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach(function (freq, idx) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var start = ctx.currentTime + idx * 0.08;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  function playWrongSound() {
+    if (!sound) return;
+    try {
+      var ctx = getAudio();
+      if (!ctx) return;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var now = ctx.currentTime;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } catch (e) {}
+  }
+
+  function playPopSound() {
+    if (!sound) return;
+    try {
+      var ctx = getAudio();
+      if (!ctx) return;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var now = ctx.currentTime;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } catch (e) {}
+  }
+
+  function playFinishSound() {
+    if (!sound) return;
+    try {
+      var ctx = getAudio();
+      if (!ctx) return;
+      var notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      var times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+      notes.forEach(function (freq, idx) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var start = ctx.currentTime + times[idx];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.35);
+      });
+    } catch (e) {}
+  }
+
+  var ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="#26264A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>';
+  var ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="#26264A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#26264A"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/></svg>';
+  var ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#26264A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#26264A"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  var ICON_MUS_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#26264A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#FFC83D"/><circle cx="18" cy="16" r="3" fill="#FF6B5B"/></svg>';
+  var ICON_MUS_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#26264A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13" opacity=".4"/><circle cx="6" cy="18" r="3" opacity=".4"/><circle cx="18" cy="16" r="3" opacity=".4"/><line x1="3" y1="3" x2="21" y2="21" stroke="#E53935" stroke-width="2.8"/></svg>';
+
+  var app = document.getElementById('app');
+  var stars = 0, mode = null, round = 0, q = null, locked = false, timer = null;
+
+  try { stars = parseInt(localStorage.getItem('pm-stars') || '0', 10) || 0; } catch (e) {}
+
+  /* Générateur aléatoire haute entropie (crypto.getRandomValues avec repli sécurisé) */
+  function randInt(max) {
+    if (max <= 1) return 0;
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint32Array(1);
+      var limit = Math.floor(4294967296 / max) * max;
+      do {
+        window.crypto.getRandomValues(buf);
+      } while (buf[0] >= limit);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function pick(a) { return a[randInt(a.length)]; }
+
+  /* Système de paquet mélangé (shuffle-bag) persistant d'une partie à l'autre */
+  var decks = {};
+  var lastKeyByMode = {};
+
+  function drawFromDeck(deckName, items, keyFn) {
+    if (!decks[deckName] || decks[deckName].length === 0) {
+      var fresh = shuffle(items);
+      /* Évite qu'un nouveau paquet commence par le tout dernier élément posé */
+      if (fresh.length > 1 && lastKeyByMode[deckName] !== undefined && keyFn(fresh[0]) === lastKeyByMode[deckName]) {
+        var swapIdx = 1 + randInt(fresh.length - 1);
+        var tmp = fresh[0];
+        fresh[0] = fresh[swapIdx];
+        fresh[swapIdx] = tmp;
+      }
+      decks[deckName] = fresh;
+    }
+    var chosen = decks[deckName].shift();
+    lastKeyByMode[deckName] = keyFn(chosen);
+    return chosen;
+  }
+
+  function saveStars() { try { localStorage.setItem('pm-stars', String(stars)); } catch (e) {} }
+
+  function balloon(hex) {
+    return '<svg class="balloon" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="28" rx="24" ry="26" fill="' + hex + '"/><ellipse cx="21" cy="18" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(-20 21 18)"/><polygon points="30,53 25,61 35,61" fill="' + hex + '"/><path d="M30 61c-6 6 6 10 0 18" fill="none" stroke="#26264A" stroke-width="2" stroke-linecap="round"/></svg>';
+  }
+
+  function topBar(inGame) {
+    var left = inGame ? '<button class="round-btn" id="home" aria-label="Menu">' + ICON_BACK + '</button>' : '<span class="round-btn" style="visibility:hidden"></span>';
+    var mid = '';
+    if (inGame) {
+      mid = '<div class="dots">';
+      for (var i = 0; i < ROUNDS; i++) mid += '<span class="dot ' + (i < round ? 'done' : (i === round ? 'now' : '')) + '"></span>';
+      mid += '</div>';
+    } else {
+      mid = '<div class="score">' + STAR + '<span id="sc">' + stars + '</span></div>';
+    }
+    var right = '<div class="bar-group">' +
+      '<button class="round-btn ' + (musicOn ? 'active-music' : '') + '" id="mus" aria-label="Musique africaine">' + (musicOn ? ICON_MUS_ON : ICON_MUS_OFF) + '</button>' +
+      '<button class="round-btn" id="snd" aria-label="Effets sonores">' + (sound ? ICON_SPK : ICON_OFF) + '</button>' +
+      '</div>';
+    return '<div class="bar">' + left + mid + right + '</div>';
+  }
+
+  function bindBar() {
+    var h = document.getElementById('home');
+    if (h) h.onclick = showHome;
+
+    document.getElementById('mus').onclick = function () {
+      getAudio();
+      musicOn = !musicOn;
+      this.innerHTML = musicOn ? ICON_MUS_ON : ICON_MUS_OFF;
+      this.classList.toggle('active-music', musicOn);
+      if (musicOn) {
+        startBackgroundMusic();
+      } else {
+        stopBackgroundMusic();
+      }
+    };
+
+    document.getElementById('snd').onclick = function () {
+      sound = !sound;
+      this.innerHTML = sound ? ICON_SPK : ICON_OFF;
+      if (sound) playPopSound();
+    };
+  }
+
+  function showHome() {
+    clearTimeout(timer); locked = false;
+    var tiles = [
+      { m: 'couleurs', c: 't-col', label: 'Couleurs', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="34" cy="32" r="24" fill="#E53935"/><circle cx="66" cy="32" r="24" fill="#FDD835" opacity=".95"/><circle cx="50" cy="54" r="24" fill="#1E88E5" opacity=".95"/></svg>' },
+      { m: 'compter', c: 't-cnt', label: 'Compter', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><g transform="translate(14,0) scale(.8)"><ellipse cx="30" cy="28" rx="24" ry="26" fill="#FF6B5B"/><path d="M30 54c-6 8 6 12 0 24" fill="none" stroke="#fff" stroke-width="3"/></g><g transform="translate(46,6) scale(.8)"><ellipse cx="30" cy="28" rx="24" ry="26" fill="#FFC83D"/><path d="M30 54c-6 8 6 12 0 24" fill="none" stroke="#fff" stroke-width="3"/></g></svg>' },
+      { m: 'formes', c: 't-shp', label: 'Formes', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><polygon points="30,8 56,56 4,56" fill="#FFC83D"/><rect x="56" y="30" width="38" height="38" rx="4" fill="#fff"/><circle cx="32" cy="64" r="12" fill="#FF6B5B"/></svg>' },
+      { m: 'lettres', c: 't-let', label: 'Lettres', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><text x="50" y="62" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="64" fill="#fff">Aa</text></svg>' },
+      { m: 'amis', c: 't-fr', label: 'Mes amis', svg: crewIcon() }
+    ];
+    var html = topBar(false) +
+      '<main>' +
+      '<div class="hero-card">' +
+      '<div class="hello"><h1>Petits Malins</h1><p>Choisis un jeu pour apprendre en t\'amusant !</p></div>' +
+      heroSceneSvg() +
+      crewHtml() +
+      '</div>' +
+      '<div class="tiles">';
+    tiles.forEach(function (t) {
+      html += '<button class="tile ' + t.c + '" data-m="' + t.m + '">' + t.svg + '<span>' + t.label + '</span></button>';
+    });
+    html += '</div></main><p class="foot">Pour les parents : 5 questions joyeuses par jeu, avec une douce mélodie de balafon.</p>';
+    app.innerHTML = html;
+    bindBar();
+    Array.prototype.forEach.call(app.querySelectorAll('.tile'), function (b) {
+      b.onclick = function () { start(b.getAttribute('data-m')); };
+    });
+  }
+
+  function start(m) { mode = m; round = 0; next(); }
+
+  function makeQuestion() {
+    var i, others, correct, pool;
+    if (mode === 'couleurs') {
+      correct = drawFromDeck('couleurs', COLORS, function (c) { return c.id; });
+      others = shuffle(COLORS.filter(function (c) { return c.id !== correct.id; })).slice(0, 2);
+      return {
+        prompt: 'Quelle couleur est ' + correct.say + ' ?',
+        stage: '',
+        correct: correct.id,
+        choices: shuffle([correct].concat(others)).map(function (c) { return { id: c.id, cls: 'swatch', style: 'background:' + c.hex + ';border-color:' + c.hex, html: '' }; })
+      };
+    }
+    if (mode === 'formes') {
+      correct = drawFromDeck('formes', SHAPES, function (c) { return c.id; });
+      others = shuffle(SHAPES.filter(function (c) { return c.id !== correct.id; })).slice(0, 2);
+      return {
+        prompt: 'Où se trouve ' + correct.say + ' ?',
+        stage: '',
+        correct: correct.id,
+        choices: shuffle([correct].concat(others)).map(function (c) { return { id: c.id, html: '<svg viewBox="0 0 100 100" fill="#8A63F0" stroke="#5B3BC4" stroke-width="4" stroke-linejoin="round">' + c.svg + '</svg>' }; })
+      };
+    }
+    if (mode === 'lettres') {
+      correct = drawFromDeck('lettres', LETTERS, function (c) { return c; });
+      others = shuffle(LETTERS.filter(function (c) { return c !== correct; })).slice(0, 2);
+      return {
+        prompt: 'Quelle est la lettre ' + correct + ' ?',
+        stage: '',
+        correct: correct,
+        choices: shuffle([correct].concat(others)).map(function (c) { return { id: c, html: c }; })
+      };
+    }
+    if (mode === 'amis') {
+      correct = drawFromDeck('amis', CHARS, function (c) { return c.id; });
+      others = shuffle(CHARS.filter(function (c) { return c.id !== correct.id; })).slice(0, 2);
+      var ids = shuffle([correct].concat(others));
+      return {
+        prompt: 'Quel enfant porte une tenue ' + correct.outfitLabel + ' ?',
+        stage: '',
+        correct: correct.id,
+        charObj: correct,
+        choices: ids.map(function (c) { return { id: c.id, cls: 'char', html: charSvg(c) }; })
+      };
+    }
+    /* Paquet combiné nombre + type (enfants ou ballons) pour varier un maximum */
+    var countCombos = [];
+    [1, 2, 3, 4, 5].forEach(function (num) {
+      countCombos.push({ n: num, kids: true });
+      countCombos.push({ n: num, kids: false });
+    });
+    var combo = drawFromDeck('compter', countCombos, function (item) { return item.n + '-' + (item.kids ? 'k' : 'b'); });
+    var n = combo.n, kids = combo.kids, stage = '', cols = shuffle(['#FF6B5B', '#FFC83D', '#2F9BF0', '#2FBF71', '#8A63F0']), crew = shuffle(CHARS);
+    for (i = 0; i < n; i++) stage += '<button class="balloon-btn" style="width:auto" aria-label="' + (kids ? 'enfant' : 'ballon') + '">' + (kids ? charSvg(crew[i], 'balloon') : balloon(cols[i])) + '</button>';
+    pool = [1, 2, 3, 4, 5].filter(function (x) { return x !== n; });
+    others = shuffle(pool).slice(0, 2);
+    return {
+      prompt: kids ? "Combien y a-t-il d'enfants ?" : 'Combien y a-t-il de ballons ?',
+      stage: stage,
+      correct: String(n),
+      choices: shuffle([n].concat(others)).map(function (c) { return { id: String(c), html: String(c) }; })
+    };
+  }
+
+  function next() {
+    if (round >= ROUNDS) return finish();
+    locked = false;
+    q = makeQuestion();
+    var html = topBar(true) + '<main><div class="ask"><div class="say"><p>' + q.prompt + '</p></div>' +
+      (q.stage ? '<div class="stage" id="stage">' + q.stage + '</div>' : '') + '</div><div class="answers">';
+    q.choices.forEach(function (c) {
+      html += '<button class="ans ' + (c.cls || '') + '" data-id="' + c.id + '"' + (c.style ? ' style="' + c.style + '"' : '') + ' aria-label="' + c.id + '">' + c.html + '</button>';
+    });
+    html += '</div></main>';
+    app.innerHTML = html;
+    bindBar();
+    var st = document.getElementById('stage');
+    if (st) Array.prototype.forEach.call(st.querySelectorAll('.balloon-btn'), function (b) {
+      b.onclick = function () { playPopSound(); };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.ans'), function (b) {
+      b.onclick = function () { answer(b); };
+    });
+  }
+
+  function answer(btn) {
+    if (locked) return;
+    if (btn.getAttribute('data-id') === q.correct) {
+      locked = true; btn.classList.add('ok');
+      stars++; saveStars(); round++;
+      playWinSound();
+      /* Dans "Mes amis", afficher exactement le personnage qui vient d'être trouvé */
+      var who = (mode === 'amis' && q.charObj) ? q.charObj : pick(CHARS);
+      var word = drawFromDeck('praise', PRAISE, function (w) { return w; });
+      var pop = document.createElement('div'); pop.className = 'pop';
+      pop.innerHTML = '<div class="pop-in"><div class="bubble">' + word + '</div>' + charSvg(who) + STAR + '</div>';
+      document.body.appendChild(pop);
+      setTimeout(function () { pop.remove(); }, 1150);
+      timer = setTimeout(next, 1450);
+    } else {
+      btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
+      playWrongSound();
+    }
+  }
+
+  function finish() {
+    playFinishSound();
+    var row = ''; for (var i = 0; i < ROUNDS; i++) row += STAR;
+    app.innerHTML = topBar(true).replace(/<div class="dots">[\s\S]*?<\/div>/, '<div class="score">' + STAR + '<span>' + stars + '</span></div>') +
+      '<main class="finish"><h2>Bravo !</h2><div class="row">' + row + '</div><div class="kids">' + shuffle(CHARS).slice(0, 4).map(function (c) { return charSvg(c); }).join('') + '</div><button class="big" id="again2">Rejouer</button><button class="big alt" id="menu">Autre jeu</button></main>';
+    bindBar();
+    document.getElementById('again2').onclick = function () { start(mode); };
+    document.getElementById('menu').onclick = showHome;
+  }
+
+  showHome();
+})();
+</script>
+
+</body>
+</html>
