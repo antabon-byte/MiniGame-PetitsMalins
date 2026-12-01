@@ -18,9 +18,40 @@
   --sky: #2F9BF0;
   --leaf: #2FBF71;
   --grape: #8A63F0;
+  --accent-border: #2F9BF0;
+  --hero-grad-end: #F7FBFF;
   --font-display: "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
   --font-body: "Nunito", "Trebuchet MS", system-ui, sans-serif;
 }
+
+/* Thème chaleureux inspiré du Faso Dan Fani et de l'ocre pour le Burkina Faso */
+body.theme-bf {
+  --bg: #FFF3E0;
+  --ink: #2D1E18;
+  --card: #FFFFFF;
+  --sun: #FCD116;
+  --coral: #EF2B2D;
+  --sky: #009E49;
+  --leaf: #009E49;
+  --grape: #D97706;
+  --accent-border: #EF2B2D;
+  --hero-grad-end: #FFF9ED;
+}
+
+/* Thème Côte d'Ivoire */
+body.theme-ci {
+  --bg: #E6F3FF;
+  --ink: #26264A;
+  --card: #FFFFFF;
+  --sun: #FFC83D;
+  --coral: #FF6B5B;
+  --sky: #2F9BF0;
+  --leaf: #2FBF71;
+  --grape: #8A63F0;
+  --accent-border: #F77F00;
+  --hero-grad-end: #F7FBFF;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -38,6 +69,7 @@ body {
   font-weight: 600;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  transition: background-color 0.3s ease;
 }
 img { max-width: 100%; }
 [hidden]:not([hidden=until-found i]) { display: none !important; }
@@ -58,14 +90,33 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 }
 
 /* Barre supérieure */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; flex: none; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; flex: none; }
 .bar-group { display: flex; align-items: center; gap: 6px; }
 .round-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: 0 3px 0 rgba(38,38,74,.18); flex: none; transition: transform .1s, background .2s; }
 .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(38,38,74,.18); }
 .round-btn.active-music { background: #FFF5D6; outline: 3px solid var(--sun); }
 .round-btn svg { width: 22px; height: 22px; }
-.score { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; background: var(--card); border-radius: 999px; padding: 3px 14px 3px 10px; box-shadow: 0 3px 0 rgba(38,38,74,.18); }
-.score svg { width: 22px; height: 22px; }
+
+/* Bouton sélecteur de pays dans la barre */
+.country-pill {
+  height: 44px;
+  border-radius: 999px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 7px;
+  box-shadow: 0 3px 0 rgba(38,38,74,.18);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: .85rem;
+  transition: transform .1s;
+}
+.country-pill:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(38,38,74,.18); }
+.country-pill svg.flag-mini { width: 26px; height: 18px; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.2); flex: none; }
+
+.score { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; background: var(--card); border-radius: 999px; padding: 3px 13px 3px 9px; box-shadow: 0 3px 0 rgba(38,38,74,.18); }
+.score svg { width: 21px; height: 21px; }
 .dots { display: flex; gap: 7px; align-items: center; }
 .dot { width: 13px; height: 13px; border-radius: 50%; background: rgba(38,38,74,.18); }
 .dot.done { background: var(--sun); }
@@ -73,9 +124,123 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 
-/* Accueil & Illustration Héro */
+/* =========================================================
+   ÉCRAN DE CHOIX DU PAYS AU DÉMARRAGE
+   ========================================================= */
+.country-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 4px;
+}
+.country-header {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 12px 14px 10px;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(38,38,74,.14);
+  flex: none;
+}
+.country-header h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.65rem, 7vw, 2.3rem);
+  margin: 0;
+  line-height: 1.05;
+}
+.country-header p {
+  margin: 4px 0 0;
+  font-size: clamp(.95rem, 4vw, 1.15rem);
+  font-weight: 800;
+  color: #D97706;
+}
+.country-cards {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+}
+.country-card {
+  background: var(--card);
+  border-radius: 26px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 6px 0 rgba(38,38,74,.18);
+  border: 4px solid transparent;
+  transition: transform .12s, border-color .2s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.country-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(38,38,74,.18);
+}
+.country-card.bf-card {
+  border-color: #FCD116;
+  background: linear-gradient(135deg, #FFFFFF 55%, #FFF5E4 100%);
+}
+.country-card.ci-card {
+  border-color: #F77F00;
+  background: linear-gradient(135deg, #FFFFFF 55%, #EFF7FF 100%);
+}
+.country-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.flag-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flag-big {
+  width: 58px;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: 0 3px 6px rgba(0,0,0,.18);
+  flex: none;
+}
+.country-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 6vw, 1.85rem);
+  line-height: 1.05;
+}
+.country-sub {
+  font-size: .85rem;
+  opacity: .8;
+  line-height: 1.2;
+}
+.country-avatars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  height: 100%;
+  max-height: 118px;
+}
+.country-avatars svg {
+  width: clamp(52px, 16vw, 72px);
+  height: auto;
+  max-height: 100%;
+  filter: drop-shadow(0 3px 0 rgba(38,38,74,.12));
+}
+
+/* =========================================================
+   ACCUEIL & ILLUSTRATION HÉRO
+   ========================================================= */
 .hero-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFF 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--hero-grad-end) 100%);
   border-radius: 22px;
   padding: 8px 10px 6px;
   box-shadow: 0 4px 0 rgba(38,38,74,.14);
@@ -84,14 +249,17 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
   align-items: center;
   gap: 3px;
   flex: none;
+  position: relative;
 }
 .hello { text-align: center; }
-.hello h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 6.5vw, 2.2rem); margin: 0; line-height: 1; white-space: nowrap; }
-.hello p { margin: 1px 0 0; font-size: .84rem; opacity: .78; line-height: 1.15; }
-.hero-scene { width: auto; max-width: 240px; max-height: 16vh; height: auto; display: block; margin: -2px auto; }
+.hello h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.45rem, 6.2vw, 2.15rem); margin: 0; line-height: 1; white-space: nowrap; }
+.hello p { margin: 2px 0 0; font-size: .82rem; opacity: .82; line-height: 1.15; }
+.hero-scene { width: auto; max-width: 245px; max-height: 16vh; height: auto; display: block; margin: -2px auto; }
 
 .crew { display: flex; justify-content: center; gap: 4px; width: 100%; }
-.crew svg { width: 15%; max-width: 44px; max-height: 44px; height: auto; filter: drop-shadow(0 2px 0 rgba(38,38,74,.12)); }
+.crew-item { display: flex; flex-direction: column; align-items: center; width: 15.5%; max-width: 48px; }
+.crew-item svg { width: 100%; max-height: 40px; height: auto; filter: drop-shadow(0 2px 0 rgba(38,38,74,.12)); }
+.crew-name { font-family: var(--font-display); font-weight: 800; font-size: .64rem; line-height: 1; margin-top: 1px; opacity: .88; white-space: nowrap; }
 
 .tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 0.85fr; gap: 8px; }
 .tile { border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #fff; box-shadow: 0 5px 0 rgba(38,38,74,.2); min-width: 0; min-height: 0; padding: 5px 6px; }
@@ -103,13 +271,14 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 .t-fr .fr-avatars { display: flex; align-items: center; gap: 2px; }
 .t-fr svg { width: 38px; height: 44px; max-height: 44px; }
 
-.ans.char { place-items: end center; padding-top: 4px; }
-.ans.char svg { width: auto; max-width: 88%; max-height: 92%; height: auto; }
+.ans.char { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-top: 4px; gap: 2px; }
+.ans.char svg { width: auto; max-width: 86%; max-height: 78%; height: auto; }
+.ans.char .char-tag { font-family: var(--font-display); font-weight: 800; font-size: clamp(.95rem, 3.8vw, 1.25rem); line-height: 1; color: var(--ink); }
 
 /* Zone de question */
 .ask { background: var(--card); border-radius: 22px; padding: 10px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 0 rgba(38,38,74,.15); flex: none; max-height: 46%; }
 .say { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; }
-.say p { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.2rem, 5.2vw, 1.75rem); line-height: 1.15; text-wrap: balance; text-align: center; }
+.say p { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.18rem, 5vw, 1.7rem); line-height: 1.15; text-wrap: balance; text-align: center; }
 .stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-height: 0; width: 100%; }
 .balloon-btn { display: grid; place-items: center; }
 .balloon { width: clamp(46px, 14vw, 66px); height: clamp(60px, 18vw, 84px); display: block; }
@@ -145,14 +314,15 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 .big:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(38,38,74,.25); }
 .finish .kids { display: flex; justify-content: center; gap: 4px; }
 .finish .kids svg { width: clamp(58px, 18vw, 96px); max-height: 18vh; height: auto; animation: hop .8s ease both; animation-delay: .5s; }
-.foot { text-align: center; font-size: .72rem; opacity: .68; margin: 0; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foot { text-align: center; font-size: .72rem; opacity: .72; margin: 0; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-height: 700px) {
   .app { gap: 6px; }
   main { gap: 6px; }
   .hero-card { padding: 6px 8px 4px; gap: 2px; }
-  .hero-scene { max-height: 14vh; max-width: 200px; }
-  .crew svg { max-width: 36px; max-height: 36px; }
+  .hero-scene { max-height: 13vh; max-width: 195px; }
+  .crew-item svg { max-height: 32px; }
+  .crew-name { font-size: .58rem; }
   .tiles { gap: 6px; }
   .tile svg { max-height: 34px; }
   .t-fr svg { width: 32px; height: 36px; max-height: 36px; }
@@ -192,146 +362,595 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
     { id: 'etoile', say: "l'étoile", svg: '<polygon points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38"/>' }
   ];
   var LETTERS = ['A', 'B', 'L', 'M', 'O', 'P', 'S', 'T'];
-  var PRAISE = ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Magnifique !'];
   var ROUNDS = 5;
   var STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon fill="#FFC83D" stroke="#E5A400" stroke-width="4" stroke-linejoin="round" points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38"/></svg>';
 
-  /* Les 6 personnages africains illustrés en SVG */
-  var CHARS = [
-    {
-      id: 'awa',
-      name: 'Awa',
-      skin: '#7A4933',
-      skinShade: '#623826',
-      hair: 'braids',
-      outfitType: 'dress',
-      mainColor: '#F57C00',
-      trimColor: '#FFD54F',
-      accentColor: '#E53935',
-      outfitLabel: 'orange'
-    },
-    {
-      id: 'koffi',
-      name: 'Koffi',
-      skin: '#683D2A',
-      skinShade: '#522E1F',
-      hair: 'fade',
-      outfitType: 'dashiki',
-      mainColor: '#2E9E5B',
-      trimColor: '#FFC83D',
-      accentColor: '#E53935',
-      outfitLabel: 'verte'
-    },
-    {
-      id: 'adjoua',
-      name: 'Adjoua',
-      skin: '#73442F',
-      skinShade: '#5C3422',
-      hair: 'puffs',
-      outfitType: 'pagneRed',
-      mainColor: '#E53935',
-      trimColor: '#2E9E5B',
-      accentColor: '#FFC83D',
-      outfitLabel: 'rouge'
-    },
-    {
-      id: 'yao',
-      name: 'Yao',
-      skin: '#5E3624',
-      skinShade: '#4A281A',
-      hair: 'shortFade',
-      outfitType: 'dashiki',
-      mainColor: '#FDD835',
-      trimColor: '#E53935',
-      accentColor: '#2E9E5B',
-      outfitLabel: 'jaune'
-    },
-    {
-      id: 'aya',
-      name: 'Aya',
-      skin: '#85523A',
-      skinShade: '#6B3F2B',
-      hair: 'braidsBuns',
-      outfitType: 'rufflePink',
-      mainColor: '#EC407A',
-      trimColor: '#FFD54F',
-      accentColor: '#29B6F6',
-      outfitLabel: 'rose'
-    },
-    {
-      id: 'moussa',
-      name: 'Moussa',
-      skin: '#6C3F2C',
-      skinShade: '#542F20',
-      hair: 'fade',
-      outfitType: 'dashiki',
-      mainColor: '#1E88E5',
-      trimColor: '#FFC83D',
-      accentColor: '#FB8C00',
-      outfitLabel: 'bleue'
+  /* Drapeaux SVG fidèles */
+  function flagSvg(code, cls) {
+    if (code === 'bf') {
+      return '<svg class="' + (cls || '') + '" viewBox="0 0 60 40" aria-hidden="true">' +
+        '<rect width="60" height="20" y="0" fill="#EF2B2D"/>' +
+        '<rect width="60" height="20" y="20" fill="#009E49"/>' +
+        '<polygon fill="#FCD116" points="30,11 32.3,17.8 39.5,17.8 33.7,22 35.9,28.8 30,24.6 24.1,28.8 26.3,22 20.5,17.8 27.7,17.8"/>' +
+      '</svg>';
     }
-  ];
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 60 40" aria-hidden="true">' +
+      '<rect width="20" height="40" x="0" fill="#F77F00"/>' +
+      '<rect width="20" height="40" x="20" fill="#FFFFFF"/>' +
+      '<rect width="20" height="40" x="40" fill="#009E60"/>' +
+    '</svg>';
+  }
 
-  /* Générateur SVG détaillé pour chaque personnage dans un style livre illustré chaleureux */
+  /* =========================================================
+     DONNÉES CULTURELLES PAR PAYS (BURKINA FASO & CÔTE D'IVOIRE)
+     Chaque personnage a une morphologie faciale, expression, coiffure
+     et coupe de vêtement traditionnelle totalement uniques.
+     ========================================================= */
+  var COUNTRY_DATA = {
+    bf: {
+      code: 'bf',
+      name: 'Burkina Faso',
+      shortName: 'Burkina',
+      subtitle: 'Pays des Hommes Intègres',
+      heroLead: 'Wendyam et Wendpanga',
+      praise: ['Bravo !', 'Barké !', 'Super !', 'Bien joué !', 'Magnifique !'],
+      footNote: 'Pour les parents : 5 questions joyeuses par jeu, avec une douce mélodie de balafon du Faso.',
+      outfitQuestionPrefix: 'Quel enfant porte une tenue ',
+      chars: [
+        {
+          id: 'wendyam',
+          name: 'Wendyam',
+          skin: '#73442F',
+          skinShade: '#5C3422',
+          faceShape: 'oval',
+          eyeStyle: 'bigRound',
+          browStyle: 'arched',
+          mouthStyle: 'openSmile',
+          cheekStyle: 'rosy',
+          hair: 'braidsBeads',
+          outfitType: 'danfaniShawl',
+          mainColor: '#F57C00',
+          trimColor: '#FCD116',
+          accentColor: '#EF2B2D',
+          stripeColor: '#009E49',
+          outfitLabel: 'orange'
+        },
+        {
+          id: 'wendpanga',
+          name: 'Wendpanga',
+          skin: '#623826',
+          skinShade: '#4D2B1D',
+          faceShape: 'roundChubby',
+          eyeStyle: 'sparkle',
+          browStyle: 'thick',
+          mouthStyle: 'teethLaugh',
+          cheekStyle: 'dimples',
+          hair: 'afroCurl',
+          outfitType: 'boubouHorizontal',
+          mainColor: '#009E49',
+          trimColor: '#FCD116',
+          accentColor: '#EF2B2D',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'verte'
+        },
+        {
+          id: 'bibata',
+          name: 'Bibata',
+          skin: '#86533B',
+          skinShade: '#6B3F2B',
+          faceShape: 'heart',
+          eyeStyle: 'almond',
+          browStyle: 'soft',
+          mouthStyle: 'sweetSmile',
+          cheekStyle: 'freckles',
+          hair: 'doublePuffs',
+          outfitType: 'puffPagne',
+          mainColor: '#EF2B2D',
+          trimColor: '#FCD116',
+          accentColor: '#009E49',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'rouge'
+        },
+        {
+          id: 'sibiri',
+          name: 'Sibiri',
+          skin: '#583121',
+          skinShade: '#432316',
+          faceShape: 'squareSoft',
+          eyeStyle: 'glasses',
+          browStyle: 'curious',
+          mouthStyle: 'grin',
+          cheekStyle: 'rosy',
+          hair: 'fadePart',
+          outfitType: 'maoChecker',
+          mainColor: '#FCD116',
+          trimColor: '#EF2B2D',
+          accentColor: '#009E49',
+          stripeColor: '#2D1E18',
+          outfitLabel: 'jaune'
+        },
+        {
+          id: 'rasmata',
+          name: 'Rasmata',
+          skin: '#7A4933',
+          skinShade: '#603725',
+          faceShape: 'oval',
+          eyeStyle: 'happyArc',
+          browStyle: 'arched',
+          mouthStyle: 'openSmile',
+          cheekStyle: 'beautyMark',
+          hair: 'headwrapTie',
+          outfitType: 'kokoDunda',
+          mainColor: '#EC407A',
+          trimColor: '#FCD116',
+          accentColor: '#6A1B9A',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'rose'
+        },
+        {
+          id: 'boureima',
+          name: 'Boureima',
+          skin: '#6A3E2B',
+          skinShade: '#522E1F',
+          faceShape: 'roundChubby',
+          eyeStyle: 'bigRound',
+          browStyle: 'thick',
+          mouthStyle: 'sweetSmile',
+          cheekStyle: 'dimples',
+          hair: 'mossiCap',
+          outfitType: 'mossiGrandBoubou',
+          mainColor: '#1E88E5',
+          trimColor: '#FCD116',
+          accentColor: '#EF2B2D',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'bleue'
+        }
+      ]
+    },
+    ci: {
+      code: 'ci',
+      name: "Côte d'Ivoire",
+      shortName: "Côte d'Ivoire",
+      subtitle: 'Terre d’hospitalité',
+      heroLead: 'Awa et Koffi',
+      praise: ['Bravo !', 'Super !', 'Génial !', 'Bien joué !', 'Magnifique !'],
+      footNote: 'Pour les parents : 5 questions joyeuses par jeu, avec une douce mélodie de balafon.',
+      outfitQuestionPrefix: 'Quel enfant porte une tenue ',
+      chars: [
+        {
+          id: 'awa',
+          name: 'Awa',
+          skin: '#7A4933',
+          skinShade: '#623826',
+          faceShape: 'oval',
+          eyeStyle: 'almond',
+          browStyle: 'arched',
+          mouthStyle: 'openSmile',
+          cheekStyle: 'rosy',
+          hair: 'braidsBeads',
+          outfitType: 'kitaWrap',
+          mainColor: '#F57C00',
+          trimColor: '#FFD54F',
+          accentColor: '#009E60',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'orange'
+        },
+        {
+          id: 'koffi',
+          name: 'Koffi',
+          skin: '#683D2A',
+          skinShade: '#522E1F',
+          faceShape: 'squareSoft',
+          eyeStyle: 'bigRound',
+          browStyle: 'thick',
+          mouthStyle: 'teethLaugh',
+          cheekStyle: 'dimples',
+          hair: 'fadePart',
+          outfitType: 'dashikiV',
+          mainColor: '#009E60',
+          trimColor: '#FFC83D',
+          accentColor: '#F77F00',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'verte'
+        },
+        {
+          id: 'adjoua',
+          name: 'Adjoua',
+          skin: '#85523A',
+          skinShade: '#6B3F2B',
+          faceShape: 'heart',
+          eyeStyle: 'sparkle',
+          browStyle: 'soft',
+          mouthStyle: 'sweetSmile',
+          cheekStyle: 'beautyMark',
+          hair: 'tripleBuns',
+          outfitType: 'puffPagne',
+          mainColor: '#E53935',
+          trimColor: '#FFC83D',
+          accentColor: '#009E60',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'rouge'
+        },
+        {
+          id: 'yao',
+          name: 'Yao',
+          skin: '#5E3624',
+          skinShade: '#4A281A',
+          faceShape: 'roundChubby',
+          eyeStyle: 'glasses',
+          browStyle: 'curious',
+          mouthStyle: 'grin',
+          cheekStyle: 'rosy',
+          hair: 'afroCurl',
+          outfitType: 'maoChecker',
+          mainColor: '#FDD835',
+          trimColor: '#E53935',
+          accentColor: '#009E60',
+          stripeColor: '#26264A',
+          outfitLabel: 'jaune'
+        },
+        {
+          id: 'aya',
+          name: 'Aya',
+          skin: '#73442F',
+          skinShade: '#5C3422',
+          faceShape: 'oval',
+          eyeStyle: 'happyArc',
+          browStyle: 'arched',
+          mouthStyle: 'openSmile',
+          cheekStyle: 'freckles',
+          hair: 'headwrapTie',
+          outfitType: 'waxRuffle',
+          mainColor: '#EC407A',
+          trimColor: '#FFD54F',
+          accentColor: '#29B6F6',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'rose'
+        },
+        {
+          id: 'moussa',
+          name: 'Moussa',
+          skin: '#6C3F2C',
+          skinShade: '#542F20',
+          faceShape: 'roundChubby',
+          eyeStyle: 'bigRound',
+          browStyle: 'thick',
+          mouthStyle: 'sweetSmile',
+          cheekStyle: 'dimples',
+          hair: 'kufiCap',
+          outfitType: 'mossiGrandBoubou',
+          mainColor: '#1E88E5',
+          trimColor: '#FFC83D',
+          accentColor: '#F77F00',
+          stripeColor: '#FFFFFF',
+          outfitLabel: 'bleue'
+        }
+      ]
+    }
+  };
+
+  var country = null;
+  try {
+    var savedCountry = localStorage.getItem('pm-country');
+    if (savedCountry === 'bf' || savedCountry === 'ci') {
+      country = savedCountry;
+    }
+  } catch (e) {}
+
+  function applyCountryTheme() {
+    document.body.classList.remove('theme-bf', 'theme-ci');
+    if (country === 'bf') document.body.classList.add('theme-bf');
+    if (country === 'ci') document.body.classList.add('theme-ci');
+  }
+
+  function getActiveChars() {
+    return COUNTRY_DATA[country || 'bf'].chars;
+  }
+
+  /* Générateur SVG détaillé : visages distincts + coupes d'habits traditionnels variées */
   function charSvg(c, cls) {
-    var H = '#24140E';
-    var H2 = '#3A2117';
+    var H = '#22130D';
+    var H2 = '#3D2318';
     var back = '';
     var front = '';
+    var headPath = '';
+    var ears = '';
+    var eyes = '';
+    var brows = '';
+    var mouth = '';
+    var cheeks = '';
     var outfit = '';
 
-    /* Coiffures détaillées avec tresses et perles colorées */
-    if (c.hair === 'braids') {
-      back =
-        '<path d="M23 42 Q16 62 15 80" stroke="' + H + '" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
-        '<path d="M27 46 Q21 66 21 84" stroke="' + H + '" stroke-width="6" stroke-linecap="round" fill="none"/>' +
-        '<path d="M77 42 Q84 62 85 80" stroke="' + H + '" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
-        '<path d="M73 46 Q79 66 79 84" stroke="' + H + '" stroke-width="6" stroke-linecap="round" fill="none"/>' +
-        '<circle cx="15" cy="79" r="3.4" fill="#E53935"/><circle cx="15" cy="85" r="3.4" fill="#FFC83D"/>' +
-        '<circle cx="21" cy="83" r="3.2" fill="#29B6F6"/><circle cx="21" cy="89" r="3.2" fill="#43A047"/>' +
-        '<circle cx="85" cy="79" r="3.4" fill="#29B6F6"/><circle cx="85" cy="85" r="3.4" fill="#FFC83D"/>' +
-        '<circle cx="79" cy="83" r="3.2" fill="#E53935"/><circle cx="79" cy="89" r="3.2" fill="#43A047"/>';
-      front =
-        '<path d="M24 44 Q24 16 50 15 Q76 16 76 44 Q67 28 50 28 Q33 28 24 44Z" fill="' + H + '"/>' +
-        '<path d="M33 22 Q41 18 44 26 M50 17 L50 26 M67 22 Q59 18 56 26" stroke="' + H2 + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-    } else if (c.hair === 'puffs') {
-      back =
-        '<circle cx="23" cy="24" r="14" fill="' + H + '"/>' +
-        '<circle cx="77" cy="24" r="14" fill="' + H + '"/>' +
-        '<circle cx="31" cy="31" r="3.3" fill="#E53935"/><circle cx="27" cy="34" r="3.3" fill="#FFC83D"/><circle cx="34" cy="27" r="3" fill="#29B6F6"/>' +
-        '<circle cx="69" cy="31" r="3.3" fill="#29B6F6"/><circle cx="73" cy="34" r="3.3" fill="#FFC83D"/><circle cx="66" cy="27" r="3" fill="#E53935"/>';
-      front =
-        '<path d="M24 43 Q25 17 50 16 Q75 17 76 43 Q66 28 50 28 Q34 28 24 43Z" fill="' + H + '"/>' +
-        '<path d="M36 21 L40 27 M50 18 L50 26 M64 21 L60 27" stroke="' + H2 + '" stroke-width="2" stroke-linecap="round"/>';
-    } else if (c.hair === 'braidsBuns') {
-      back =
-        '<circle cx="24" cy="25" r="11" fill="' + H + '"/>' +
-        '<circle cx="76" cy="25" r="11" fill="' + H + '"/>' +
-        '<circle cx="50" cy="14" r="9.5" fill="' + H + '"/>' +
-        '<circle cx="31" cy="31" r="3" fill="#FFC83D"/><circle cx="69" cy="31" r="3" fill="#29B6F6"/>';
-      front =
-        '<path d="M24 43 Q25 17 50 16 Q75 17 76 43 Q66 28 50 28 Q34 28 24 43Z" fill="' + H + '"/>';
-    } else if (c.hair === 'fade') {
-      front =
-        '<path d="M24 42 Q22 14 50 13 Q78 14 76 42 Q74 31 68 29 Q50 25 32 29 Q26 31 24 42Z" fill="' + H + '"/>' +
-        '<path d="M26 36 Q28 28 34 27 M66 27 Q72 28 74 36" stroke="' + H2 + '" stroke-width="2.5" fill="none"/>';
+    var isGirl = (
+      c.outfitType === 'danfaniShawl' ||
+      c.outfitType === 'puffPagne' ||
+      c.outfitType === 'kokoDunda' ||
+      c.outfitType === 'kitaWrap' ||
+      c.outfitType === 'waxRuffle'
+    );
+
+    /* 1. MORPHOLOGIE DU VISAGE */
+    if (c.faceShape === 'roundChubby') {
+      headPath = '<path d="M23 45 C23 23 35 18 50 18 C65 18 77 23 77 45 C78 63 66 74 50 74 C34 74 22 63 23 45 Z" fill="' + c.skin + '"/>';
+      ears = '<circle cx="22.5" cy="48" r="5.5" fill="' + c.skin + '"/><circle cx="77.5" cy="48" r="5.5" fill="' + c.skin + '"/>';
+    } else if (c.faceShape === 'heart') {
+      headPath = '<path d="M24 41 C24 22 36 18 50 18 C64 18 76 22 76 41 C76 57 61 73 50 74.5 C39 73 24 57 24 41 Z" fill="' + c.skin + '"/>';
+      ears = '<circle cx="23.5" cy="46" r="5" fill="' + c.skin + '"/><circle cx="76.5" cy="46" r="5" fill="' + c.skin + '"/>';
+    } else if (c.faceShape === 'squareSoft') {
+      headPath = '<rect x="24.5" y="19" width="51" height="54" rx="21" fill="' + c.skin + '"/>';
+      ears = '<circle cx="23.5" cy="48" r="5.4" fill="' + c.skin + '"/><circle cx="76.5" cy="48" r="5.4" fill="' + c.skin + '"/>';
     } else {
-      front =
-        '<path d="M25 41 Q25 16 50 15 Q75 16 75 41 Q67 28 50 28 Q33 28 25 41Z" fill="' + H + '"/>';
+      /* ovale doux */
+      headPath = '<ellipse cx="50" cy="46" rx="25" ry="27.5" fill="' + c.skin + '"/>';
+      ears = '<circle cx="24" cy="48" r="5.2" fill="' + c.skin + '"/><circle cx="76" cy="48" r="5.2" fill="' + c.skin + '"/>';
     }
 
-    /* Tenues africaines (Dashiki brodé ou Robe Wax à motifs géométriques) */
-    if (c.outfitType === 'dashiki') {
+    if (isGirl) {
+      ears += '<circle cx="23.5" cy="53" r="2.4" fill="' + c.trimColor + '"/><circle cx="76.5" cy="53" r="2.4" fill="' + c.trimColor + '"/>';
+    }
+
+    /* 2. COIFFURES & COIFFES TRADITIONNELLES */
+    if (c.hair === 'braidsBeads') {
+      back =
+        '<path d="M23 40 Q15 62 14 82" stroke="' + H + '" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M27 44 Q20 66 20 86" stroke="' + H + '" stroke-width="5.8" stroke-linecap="round" fill="none"/>' +
+        '<path d="M77 40 Q85 62 86 82" stroke="' + H + '" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M73 44 Q80 66 80 86" stroke="' + H + '" stroke-width="5.8" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="14" cy="80" r="3.4" fill="' + c.accentColor + '"/><circle cx="14" cy="86" r="3.4" fill="' + c.trimColor + '"/>' +
+        '<circle cx="20" cy="84" r="3.1" fill="' + c.stripeColor + '"/><circle cx="20" cy="90" r="3.1" fill="' + c.trimColor + '"/>' +
+        '<circle cx="86" cy="80" r="3.4" fill="' + c.stripeColor + '"/><circle cx="86" cy="86" r="3.4" fill="' + c.trimColor + '"/>' +
+        '<circle cx="80" cy="84" r="3.1" fill="' + c.accentColor + '"/><circle cx="80" cy="90" r="3.1" fill="' + c.trimColor + '"/>';
+      front =
+        '<path d="M24 43 Q25 16 50 15 Q75 16 76 43 Q66 27 50 27 Q34 27 24 43Z" fill="' + H + '"/>' +
+        '<path d="M34 21 Q41 18 44 25 M50 17 L50 25 M66 21 Q59 18 56 25" stroke="' + H2 + '" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+    } else if (c.hair === 'afroCurl') {
+      back =
+        '<circle cx="32" cy="21" r="10" fill="' + H + '"/>' +
+        '<circle cx="50" cy="17" r="11.5" fill="' + H + '"/>' +
+        '<circle cx="68" cy="21" r="10" fill="' + H + '"/>' +
+        '<circle cx="24" cy="31" r="8.5" fill="' + H + '"/>' +
+        '<circle cx="76" cy="31" r="8.5" fill="' + H + '"/>';
+      front =
+        '<path d="M24 39 Q26 20 50 20 Q74 20 76 39 Q65 27 50 27 Q35 27 24 39Z" fill="' + H + '"/>' +
+        '<path d="M38 16 Q42 13 46 16 M54 16 Q58 13 62 16" stroke="' + H2 + '" stroke-width="2" stroke-linecap="round" fill="none"/>';
+    } else if (c.hair === 'doublePuffs') {
+      back =
+        '<circle cx="22" cy="23" r="13.5" fill="' + H + '"/>' +
+        '<circle cx="78" cy="23" r="13.5" fill="' + H + '"/>' +
+        '<path d="M27 33 Q33 29 36 24" stroke="' + c.trimColor + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        '<path d="M73 33 Q67 29 64 24" stroke="' + c.trimColor + '" stroke-width="4" stroke-linecap="round" fill="none"/>';
+      front =
+        '<path d="M24 42 Q26 17 50 16 Q74 17 76 42 Q66 27 50 27 Q34 27 24 42Z" fill="' + H + '"/>' +
+        '<path d="M25 32 Q50 24 75 32" stroke="' + c.mainColor + '" stroke-width="4" fill="none"/>' +
+        '<circle cx="50" cy="27" r="3.5" fill="' + c.trimColor + '"/>';
+    } else if (c.hair === 'tripleBuns') {
+      back =
+        '<circle cx="24" cy="25" r="10.5" fill="' + H + '"/>' +
+        '<circle cx="76" cy="25" r="10.5" fill="' + H + '"/>' +
+        '<circle cx="50" cy="13" r="10" fill="' + H + '"/>' +
+        '<circle cx="31" cy="31" r="3" fill="' + c.trimColor + '"/><circle cx="69" cy="31" r="3" fill="' + c.accentColor + '"/>';
+      front =
+        '<path d="M24 42 Q25 17 50 16 Q75 17 76 42 Q66 28 50 28 Q34 28 24 42Z" fill="' + H + '"/>';
+    } else if (c.hair === 'fadePart') {
+      front =
+        '<path d="M24 41 Q23 14 50 13 Q77 14 76 41 Q73 30 67 28 Q50 24 33 28 Q27 30 24 41Z" fill="' + H + '"/>' +
+        '<path d="M33 18 L36 27" stroke="' + c.skin + '" stroke-width="2.2" stroke-linecap="round"/>';
+    } else if (c.hair === 'headwrapTie') {
+      /* Foulard traditionnel africain noué sur le devant */
+      back =
+        '<path d="M22 39 Q21 12 50 11 Q79 12 78 39 Z" fill="' + c.mainColor + '"/>';
+      front =
+        '<path d="M23 39 Q24 14 50 13 Q76 14 77 39 Q64 29 50 29 Q36 29 23 39 Z" fill="' + c.mainColor + '"/>' +
+        '<path d="M26 27 Q50 20 74 27" stroke="' + c.trimColor + '" stroke-width="3.5" fill="none"/>' +
+        '<ellipse cx="42" cy="14" rx="9" ry="6" transform="rotate(-22 42 14)" fill="' + c.mainColor + '" stroke="' + c.trimColor + '" stroke-width="2"/>' +
+        '<ellipse cx="58" cy="14" rx="9" ry="6" transform="rotate(22 58 14)" fill="' + c.mainColor + '" stroke="' + c.trimColor + '" stroke-width="2"/>' +
+        '<circle cx="50" cy="16" r="4.5" fill="' + c.trimColor + '"/>';
+    } else if (c.hair === 'mossiCap') {
+      /* Bonnet traditionnel burkinabè / mossi brodé */
+      front =
+        '<path d="M23 37 C23 14 36 10 50 10 C64 10 77 14 77 37 Q63 29 50 29 Q37 29 23 37 Z" fill="' + c.mainColor + '"/>' +
+        '<path d="M24 34 Q50 27 76 34" stroke="' + c.trimColor + '" stroke-width="4.5" fill="none"/>' +
+        '<polygon points="50,15 54,21 50,27 46,21" fill="' + c.trimColor + '"/>' +
+        '<circle cx="36" cy="23" r="2.2" fill="' + c.accentColor + '"/><circle cx="64" cy="23" r="2.2" fill="' + c.accentColor + '"/>';
+    } else {
+      /* Kufi brodé */
+      front =
+        '<path d="M24 36 Q26 12 50 12 Q74 12 76 36 Q63 29 50 29 Q37 29 24 36 Z" fill="' + c.trimColor + '"/>' +
+        '<path d="M25 33 Q50 27 75 33" stroke="' + c.accentColor + '" stroke-width="3.5" fill="none"/>' +
+        '<circle cx="50" cy="21" r="3" fill="' + c.mainColor + '"/>';
+    }
+
+    /* 3. SOURCILS & YEUX VARIÉS */
+    if (c.browStyle === 'thick') {
+      brows = '<path d="M32 37 Q39 34 45 37" fill="none" stroke="' + H + '" stroke-width="3.4" stroke-linecap="round"/>' +
+              '<path d="M55 37 Q61 34 68 37" fill="none" stroke="' + H + '" stroke-width="3.4" stroke-linecap="round"/>';
+    } else if (c.browStyle === 'curious') {
+      brows = '<path d="M33 36 Q39 32 45 36" fill="none" stroke="' + H + '" stroke-width="2.3" stroke-linecap="round"/>' +
+              '<path d="M55 38 Q61 35 67 38" fill="none" stroke="' + H + '" stroke-width="2.3" stroke-linecap="round"/>';
+    } else if (c.browStyle === 'soft') {
+      brows = '<path d="M34 38 Q39.5 36 44 38.5" fill="none" stroke="' + H + '" stroke-width="2" stroke-linecap="round"/>' +
+              '<path d="M56 38.5 Q60.5 36 66 38" fill="none" stroke="' + H + '" stroke-width="2" stroke-linecap="round"/>';
+    } else {
+      brows = '<path d="M33 37.5 Q39 33.5 44.5 37.5" fill="none" stroke="' + H + '" stroke-width="2.5" stroke-linecap="round"/>' +
+              '<path d="M55.5 37.5 Q61 33.5 67 37.5" fill="none" stroke="' + H + '" stroke-width="2.5" stroke-linecap="round"/>';
+    }
+
+    if (c.eyeStyle === 'almond') {
+      eyes =
+        '<path d="M33.5 46.5 Q39.5 40.5 45.5 46.5 Q39.5 52 33.5 46.5 Z" fill="#FFFFFF"/>' +
+        '<path d="M54.5 46.5 Q60.5 40.5 66.5 46.5 Q60.5 52 54.5 46.5 Z" fill="#FFFFFF"/>' +
+        '<circle cx="39.8" cy="46.5" r="3.4" fill="#23120B"/><circle cx="60.2" cy="46.5" r="3.4" fill="#23120B"/>' +
+        '<circle cx="41" cy="45.2" r="1.3" fill="#FFFFFF"/><circle cx="61.4" cy="45.2" r="1.3" fill="#FFFFFF"/>' +
+        '<path d="M33.5 46 L31.5 44 M66.5 46 L68.5 44" stroke="' + H + '" stroke-width="1.8" stroke-linecap="round"/>';
+    } else if (c.eyeStyle === 'happyArc') {
+      eyes =
+        '<path d="M34 47.5 Q39.5 40.5 45 47.5" fill="none" stroke="#23120B" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M55 47.5 Q60.5 40.5 66 47.5" fill="none" stroke="#23120B" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M34 46.5 L32 44.5 M66 46.5 L68 44.5" stroke="#23120B" stroke-width="1.8" stroke-linecap="round"/>';
+    } else if (c.eyeStyle === 'sparkle') {
+      eyes =
+        '<circle cx="39.5" cy="46.5" r="5.6" fill="#FFFFFF"/>' +
+        '<circle cx="60.5" cy="46.5" r="5.6" fill="#FFFFFF"/>' +
+        '<circle cx="40.3" cy="47" r="3.8" fill="#23120B"/><circle cx="59.7" cy="47" r="3.8" fill="#23120B"/>' +
+        '<circle cx="41.6" cy="45.2" r="1.6" fill="#FFFFFF"/><circle cx="61" cy="45.2" r="1.6" fill="#FFFFFF"/>' +
+        '<circle cx="38.6" cy="48.4" r=".9" fill="#FFFFFF"/><circle cx="58.2" cy="48.4" r=".9" fill="#FFFFFF"/>';
+    } else if (c.eyeStyle === 'glasses') {
+      eyes =
+        '<circle cx="39.5" cy="46.5" r="4.6" fill="#FFFFFF"/>' +
+        '<circle cx="60.5" cy="46.5" r="4.6" fill="#FFFFFF"/>' +
+        '<circle cx="40" cy="47" r="3" fill="#23120B"/><circle cx="60" cy="47" r="3" fill="#23120B"/>' +
+        '<circle cx="41" cy="45.6" r="1.2" fill="#FFFFFF"/><circle cx="61" cy="45.6" r="1.2" fill="#FFFFFF"/>' +
+        /* Monture de lunettes rondes colorées */
+        '<circle cx="39.5" cy="46.5" r="7.6" fill="none" stroke="' + c.accentColor + '" stroke-width="2.4"/>' +
+        '<circle cx="60.5" cy="46.5" r="7.6" fill="none" stroke="' + c.accentColor + '" stroke-width="2.4"/>' +
+        '<path d="M47.1 46.2 Q50 44.5 52.9 46.2" fill="none" stroke="' + c.accentColor + '" stroke-width="2.4"/>' +
+        '<line x1="25" y1="45" x2="31.9" y2="46.2" stroke="' + c.accentColor + '" stroke-width="2.2"/>' +
+        '<line x1="68.1" y1="46.2" x2="75" y2="45" stroke="' + c.accentColor + '" stroke-width="2.2"/>';
+    } else {
+      eyes =
+        '<ellipse cx="39.5" cy="46.5" rx="5.1" ry="5.6" fill="#FFFFFF"/>' +
+        '<ellipse cx="60.5" cy="46.5" rx="5.1" ry="5.6" fill="#FFFFFF"/>' +
+        '<circle cx="40.2" cy="47.2" r="3.5" fill="#23120B"/><circle cx="59.8" cy="47.2" r="3.5" fill="#23120B"/>' +
+        '<circle cx="41.3" cy="45.7" r="1.4" fill="#FFFFFF"/><circle cx="60.9" cy="45.7" r="1.4" fill="#FFFFFF"/>';
+    }
+
+    /* 4. JOUES, FOSSETTES & EXPRESSIONS DE BOUCHE */
+    if (c.cheekStyle === 'dimples') {
+      cheeks =
+        '<path d="M32 56.5 Q34 59.5 32 62" fill="none" stroke="' + c.skinShade + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M68 56.5 Q66 59.5 68 62" fill="none" stroke="' + c.skinShade + '" stroke-width="1.8" stroke-linecap="round"/>';
+    } else if (c.cheekStyle === 'freckles') {
+      cheeks =
+        '<ellipse cx="33" cy="56" rx="4.5" ry="2.8" fill="#E57373" opacity=".3"/>' +
+        '<ellipse cx="67" cy="56" rx="4.5" ry="2.8" fill="#E57373" opacity=".3"/>' +
+        '<circle cx="34" cy="54" r=".9" fill="' + H2 + '"/><circle cx="37" cy="55.5" r=".9" fill="' + H2 + '"/><circle cx="32" cy="56.5" r=".9" fill="' + H2 + '"/>' +
+        '<circle cx="66" cy="54" r=".9" fill="' + H2 + '"/><circle cx="63" cy="55.5" r=".9" fill="' + H2 + '"/><circle cx="68" cy="56.5" r=".9" fill="' + H2 + '"/>';
+    } else if (c.cheekStyle === 'beautyMark') {
+      cheeks =
+        '<ellipse cx="33" cy="56" rx="4.5" ry="2.8" fill="#E57373" opacity=".32"/>' +
+        '<ellipse cx="67" cy="56" rx="4.5" ry="2.8" fill="#E57373" opacity=".32"/>' +
+        '<circle cx="64.5" cy="58.5" r="1.3" fill="' + H + '"/>';
+    } else {
+      cheeks =
+        '<ellipse cx="32.5" cy="56.5" rx="4.8" ry="3.1" fill="#E57373" opacity=".35"/>' +
+        '<ellipse cx="67.5" cy="56.5" rx="4.8" ry="3.1" fill="#E57373" opacity=".35"/>';
+    }
+
+    if (c.mouthStyle === 'teethLaugh') {
+      mouth =
+        '<path d="M39.5 58 Q50 71.5 60.5 58 Z" fill="#7A1C1C"/>' +
+        '<path d="M41.2 58.3 Q50 61.5 58.8 58.3 L57.5 61.2 Q50 63 42.5 61.2 Z" fill="#FFFFFF"/>' +
+        '<path d="M44 64.5 Q50 68.5 56 64.5 Q50 61.5 44 64.5 Z" fill="#FF8A80"/>';
+    } else if (c.mouthStyle === 'sweetSmile') {
+      mouth =
+        '<path d="M41.5 59.5 Q50 66.5 58.5 59.5" fill="none" stroke="#5A1A16" stroke-width="2.8" stroke-linecap="round"/>';
+    } else if (c.mouthStyle === 'grin') {
+      mouth =
+        '<path d="M40.5 59 Q50 68.5 59.5 59 Z" fill="#FFFFFF" stroke="#5A1A16" stroke-width="2" stroke-linejoin="round"/>';
+    } else {
+      mouth =
+        '<path d="M40.5 58.5 Q50 70 59.5 58.5 Z" fill="#7A1C1C"/>' +
+        '<path d="M44 63.5 Q50 67.5 56 63.5 Q50 60.5 44 63.5 Z" fill="#FF8A80"/>';
+    }
+
+    /* 5. COUPE ET MOTIFS DES HABITS TRADITIONNELS (6 STYLES DIFFÉRENTS) */
+    if (c.outfitType === 'danfaniShawl') {
+      /* Robe Faso Dan Fani + châle drapé sur l'épaule avec franges */
+      outfit =
+        '<rect x="14" y="77" width="72" height="45" rx="22" fill="' + c.mainColor + '"/>' +
+        /* Bandes tissées verticales sur la robe */
+        '<rect x="33" y="78" width="4.5" height="42" fill="' + c.trimColor + '"/>' +
+        '<rect x="40" y="78" width="2.5" height="42" fill="' + c.accentColor + '"/>' +
+        '<rect x="57" y="78" width="2.5" height="42" fill="' + c.stripeColor + '"/>' +
+        '<rect x="62" y="78" width="4.5" height="42" fill="' + c.trimColor + '"/>' +
+        '<path d="M36 77 Q50 92 64 77Z" fill="' + c.skinShade + '"/>' +
+        /* Châle drapé diagonalement de l'épaule gauche vers la hanche droite */
+        '<path d="M22 79 L76 112 L68 120 L15 89 Z" fill="' + c.accentColor + '"/>' +
+        '<path d="M20 82 L73 115" stroke="' + c.trimColor + '" stroke-width="3.2"/>' +
+        '<path d="M18 86 L70 118" stroke="' + c.stripeColor + '" stroke-width="2.5"/>';
+    } else if (c.outfitType === 'boubouHorizontal') {
+      /* Tunique/boubou burkinabè à col brodé géométrique et rayures horizontales */
+      outfit =
+        '<rect x="13" y="77" width="74" height="45" rx="22" fill="' + c.mainColor + '"/>' +
+        '<rect x="14" y="93" width="72" height="4.5" fill="' + c.trimColor + '"/>' +
+        '<rect x="13" y="100" width="74" height="3" fill="' + c.accentColor + '"/>' +
+        '<rect x="14" y="107" width="72" height="4" fill="' + c.stripeColor + '"/>' +
+        '<path d="M37 77 L50 98 L63 77Z" fill="' + c.skinShade + '"/>' +
+        '<path d="M34 77 L50 102 L66 77" fill="none" stroke="' + c.trimColor + '" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M37 77 L50 98 L63 77" fill="none" stroke="' + c.accentColor + '" stroke-width="2" stroke-linejoin="round"/>';
+    } else if (c.outfitType === 'puffPagne') {
+      /* Ensemble pagne taille haute avec manches bouffantes et ceinture */
+      outfit =
+        '<circle cx="19" cy="89" r="11" fill="' + c.mainColor + '"/>' +
+        '<circle cx="81" cy="89" r="11" fill="' + c.mainColor + '"/>' +
+        '<rect x="20" y="77" width="60" height="45" rx="18" fill="' + c.mainColor + '"/>' +
+        '<path d="M36 77 Q50 94 64 77Z" fill="' + c.skinShade + '"/>' +
+        '<path d="M35 77 Q50 96 65 77" fill="none" stroke="' + c.trimColor + '" stroke-width="3.8" stroke-linecap="round"/>' +
+        /* Ceinture et pagne tissé taille haute */
+        '<rect x="20" y="101" width="60" height="6" fill="' + c.trimColor + '"/>' +
+        '<rect x="20" y="107" width="60" height="15" fill="' + c.accentColor + '"/>' +
+        '<path d="M24 114 L32 109 L40 114 L48 109 L56 114 L64 109 L72 114" fill="none" stroke="' + c.trimColor + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    } else if (c.outfitType === 'maoChecker') {
+      /* Chemise tunique col Mao avec motifs damier tissés */
+      outfit =
+        '<rect x="14" y="77" width="72" height="45" rx="21" fill="' + c.mainColor + '"/>' +
+        /* Col Mao */
+        '<rect x="38" y="75" width="24" height="7" rx="3" fill="' + c.trimColor + '"/>' +
+        '<rect x="46" y="82" width="8" height="38" fill="' + c.trimColor + '"/>' +
+        '<circle cx="50" cy="89" r="2" fill="' + c.stripeColor + '"/>' +
+        '<circle cx="50" cy="98" r="2" fill="' + c.stripeColor + '"/>' +
+        '<circle cx="50" cy="107" r="2" fill="' + c.stripeColor + '"/>' +
+        /* Motifs damier sur les côtés */
+        '<rect x="22" y="88" width="6" height="6" fill="' + c.accentColor + '"/>' +
+        '<rect x="28" y="94" width="6" height="6" fill="' + c.accentColor + '"/>' +
+        '<rect x="22" y="100" width="6" height="6" fill="' + c.trimColor + '"/>' +
+        '<rect x="72" y="88" width="6" height="6" fill="' + c.accentColor + '"/>' +
+        '<rect x="66" y="94" width="6" height="6" fill="' + c.accentColor + '"/>' +
+        '<rect x="72" y="100" width="6" height="6" fill="' + c.trimColor + '"/>';
+    } else if (c.outfitType === 'kokoDunda') {
+      /* Robe fluide Koko Dunda (motifs batik / tie-dye de Bobo-Dioulasso) */
+      outfit =
+        '<rect x="14" y="77" width="72" height="45" rx="22" fill="' + c.mainColor + '"/>' +
+        '<path d="M35 77 Q50 93 65 77Z" fill="' + c.skinShade + '"/>' +
+        '<path d="M34 77 Q50 95 66 77" fill="none" stroke="' + c.trimColor + '" stroke-width="3.5"/>' +
+        /* Cercles et spirales batik Koko Dunda */
+        '<circle cx="29" cy="99" r="7.5" fill="none" stroke="' + c.trimColor + '" stroke-width="2.5" stroke-dasharray="3 2"/>' +
+        '<circle cx="29" cy="99" r="3" fill="' + c.accentColor + '"/>' +
+        '<circle cx="50" cy="108" r="8.5" fill="none" stroke="' + c.stripeColor + '" stroke-width="2.5" stroke-dasharray="3 2"/>' +
+        '<circle cx="50" cy="108" r="3.5" fill="' + c.trimColor + '"/>' +
+        '<circle cx="71" cy="99" r="7.5" fill="none" stroke="' + c.trimColor + '" stroke-width="2.5" stroke-dasharray="3 2"/>' +
+        '<circle cx="71" cy="99" r="3" fill="' + c.accentColor + '"/>';
+    } else if (c.outfitType === 'mossiGrandBoubou') {
+      /* Grand boubou traditionnel avec plastron brodé en losanges */
+      outfit =
+        '<path d="M10 80 Q50 73 90 80 L94 122 L6 122 Z" fill="' + c.mainColor + '"/>' +
+        '<path d="M38 77 L50 94 L62 77Z" fill="' + c.skinShade + '"/>' +
+        /* Plastron royal brodé */
+        '<path d="M34 77 L66 77 L62 114 L50 120 L38 114 Z" fill="none" stroke="' + c.trimColor + '" stroke-width="3.5"/>' +
+        '<polygon points="50,96 57,104 50,112 43,104" fill="' + c.trimColor + '"/>' +
+        '<polygon points="50,100 53.5,104 50,108 46.5,104" fill="' + c.accentColor + '"/>' +
+        '<line x1="22" y1="79" x2="22" y2="120" stroke="' + c.trimColor + '" stroke-width="3"/>' +
+        '<line x1="78" y1="79" x2="78" y2="120" stroke="' + c.trimColor + '" stroke-width="3"/>';
+    } else if (c.outfitType === 'kitaWrap') {
+      /* Pagne Kita / Baoulé ivoirien drapé à damiers colorés */
+      outfit =
+        '<rect x="14" y="77" width="72" height="45" rx="22" fill="' + c.mainColor + '"/>' +
+        '<path d="M36 77 Q50 92 64 77Z" fill="' + c.skinShade + '"/>' +
+        '<path d="M18 82 L82 114 L74 121 L14 91 Z" fill="' + c.trimColor + '"/>' +
+        '<rect x="28" y="90" width="8" height="6" fill="' + c.accentColor + '"/>' +
+        '<rect x="44" y="98" width="8" height="6" fill="' + c.accentColor + '"/>' +
+        '<rect x="60" y="106" width="8" height="6" fill="' + c.accentColor + '"/>';
+    } else if (c.outfitType === 'dashikiV') {
+      /* Dashiki ivoirien à plastron en V */
       outfit =
         '<rect x="13" y="77" width="74" height="45" rx="22" fill="' + c.mainColor + '"/>' +
         '<rect x="24" y="77" width="7" height="43" fill="' + c.trimColor + '" opacity=".9"/>' +
         '<rect x="69" y="77" width="7" height="43" fill="' + c.trimColor + '" opacity=".9"/>' +
-        '<line x1="27.5" y1="78" x2="27.5" y2="119" stroke="' + c.accentColor + '" stroke-width="2.2" stroke-dasharray="4 4"/>' +
-        '<line x1="72.5" y1="78" x2="72.5" y2="119" stroke="' + c.accentColor + '" stroke-width="2.2" stroke-dasharray="4 4"/>' +
         '<path d="M36 77 L50 99 L64 77Z" fill="' + c.skinShade + '"/>' +
         '<path d="M33 77 L50 103 L67 77" fill="none" stroke="' + c.trimColor + '" stroke-width="5" stroke-linejoin="round"/>' +
         '<path d="M36 77 L50 99 L64 77" fill="none" stroke="' + c.accentColor + '" stroke-width="2" stroke-linejoin="round"/>';
     } else {
+      /* Robe Wax fleurie */
       outfit =
         '<rect x="14" y="77" width="72" height="45" rx="22" fill="' + c.mainColor + '"/>' +
         '<path d="M18 96 L28 90 L38 96 L48 90 L58 96 L68 90 L78 96 L84 92" fill="none" stroke="' + c.trimColor + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -345,97 +964,112 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
       back +
       '<rect x="42" y="63" width="16" height="17" rx="6" fill="' + c.skinShade + '"/>' +
       outfit +
-      '<circle cx="24" cy="49" r="5.5" fill="' + c.skin + '"/><circle cx="76" cy="49" r="5.5" fill="' + c.skin + '"/>' +
-      (c.outfitType !== 'dashiki' ? '<circle cx="24" cy="53" r="2.2" fill="#FFC83D"/><circle cx="76" cy="53" r="2.2" fill="#FFC83D"/>' : '') +
-      '<ellipse cx="50" cy="46" rx="26" ry="27.5" fill="' + c.skin + '"/>' +
+      ears +
+      headPath +
       front +
-      '<path d="M33 38 Q39 35 44 38" fill="none" stroke="' + H + '" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M56 38 Q61 35 67 38" fill="none" stroke="' + H + '" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<ellipse cx="39.5" cy="47" rx="5.2" ry="5.8" fill="#FFFFFF"/>' +
-      '<ellipse cx="60.5" cy="47" rx="5.2" ry="5.8" fill="#FFFFFF"/>' +
-      '<circle cx="40.2" cy="47.8" r="3.6" fill="#23120B"/>' +
-      '<circle cx="59.8" cy="47.8" r="3.6" fill="#23120B"/>' +
-      '<circle cx="41.4" cy="46.2" r="1.4" fill="#FFFFFF"/>' +
-      '<circle cx="61" cy="46.2" r="1.4" fill="#FFFFFF"/>' +
-      '<ellipse cx="50" cy="54" rx="2.8" ry="1.9" fill="' + c.skinShade + '"/>' +
-      '<ellipse cx="32.5" cy="56.5" rx="4.8" ry="3.2" fill="#E57373" opacity=".35"/>' +
-      '<ellipse cx="67.5" cy="56.5" rx="4.8" ry="3.2" fill="#E57373" opacity=".35"/>' +
-      '<path d="M40.5 58.5 Q50 70 59.5 58.5 Z" fill="#7A1C1C"/>' +
-      '<path d="M44 63.5 Q50 67.5 56 63.5 Q50 60.5 44 63.5 Z" fill="#FF8A80"/>' +
+      brows +
+      eyes +
+      '<ellipse cx="50" cy="53.5" rx="2.7" ry="1.8" fill="' + c.skinShade + '"/>' +
+      cheeks +
+      mouth +
       '</svg>';
   }
 
-  /* Scène d'accueil illustrée : Awa et Koffi assis avec leur tablette magique aux ballons */
+  /* Scène d'accueil illustrée adaptée au pays choisi (avec visages et tenues distincts) */
   function heroSceneSvg() {
-    return '<svg class="hero-scene" viewBox="0 0 320 155" aria-hidden="true">' +
-      '<polygon points="160,8 163,16 171,16 165,21 167,29 160,24 153,29 155,21 149,16 157,16" fill="#FFC83D"/>' +
-      '<polygon points="62,22 64,28 70,28 65,32 67,38 62,34 57,38 59,32 54,28 60,28" fill="#4FC3F7"/>' +
-      '<polygon points="258,20 260,26 266,26 261,30 263,36 258,32 253,36 255,30 250,26 256,26" fill="#FF8A65"/>' +
-      '<circle cx="112" cy="18" r="3" fill="#FFC83D"/><circle cx="208" cy="18" r="3" fill="#81C784"/>' +
-      '<ellipse cx="44" cy="116" rx="22" ry="10" transform="rotate(-25 44 116)" fill="#B3E5FC"/>' +
-      '<ellipse cx="276" cy="116" rx="22" ry="10" transform="rotate(25 276 116)" fill="#FFE0B2"/>' +
-      '<ellipse cx="160" cy="144" rx="122" ry="9" fill="#CBE3FA"/>' +
+    var isBf = (country === 'bf');
+    var leftSkin = isBf ? '#73442F' : '#7A4933';
+    var rightSkin = isBf ? '#623826' : '#683D2A';
+    var leftDress = '#F57C00';
+    var rightTunic = isBf ? '#009E49' : '#009E60';
+    var groundFill = isBf ? '#FFE0B2' : '#CBE3FA';
+    var star1 = isBf ? '#FCD116' : '#FFC83D';
+    var star2 = isBf ? '#EF2B2D' : '#4FC3F7';
+    var star3 = isBf ? '#009E49' : '#FF8A65';
 
-      /* AWA (à gauche) */
+    return '<svg class="hero-scene" viewBox="0 0 320 155" aria-hidden="true">' +
+      '<polygon points="160,8 163,16 171,16 165,21 167,29 160,24 153,29 155,21 149,16 157,16" fill="' + star1 + '"/>' +
+      '<polygon points="62,22 64,28 70,28 65,32 67,38 62,34 57,38 59,32 54,28 60,28" fill="' + star2 + '"/>' +
+      '<polygon points="258,20 260,26 266,26 261,30 263,36 258,32 253,36 255,30 250,26 256,26" fill="' + star3 + '"/>' +
+      '<circle cx="112" cy="18" r="3" fill="' + star1 + '"/><circle cx="208" cy="18" r="3" fill="' + star3 + '"/>' +
+      '<ellipse cx="44" cy="116" rx="22" ry="10" transform="rotate(-25 44 116)" fill="#FDE68A"/>' +
+      '<ellipse cx="276" cy="116" rx="22" ry="10" transform="rotate(25 276 116)" fill="#BBF7D0"/>' +
+      '<ellipse cx="160" cy="144" rx="122" ry="9" fill="' + groundFill + '"/>' +
+
+      /* FILLE À GAUCHE : Wendyam (Burkina : robe Faso Dan Fani + châle drapé) / Awa (CI : pagne Kita) */
       '<g transform="translate(36, 18)">' +
-        '<path d="M28 46 Q18 68 17 86" stroke="#24140E" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
-        '<path d="M33 50 Q24 72 24 90" stroke="#24140E" stroke-width="6" stroke-linecap="round" fill="none"/>' +
-        '<circle cx="17" cy="86" r="3.2" fill="#E53935"/><circle cx="17" cy="91" r="3.2" fill="#FFC83D"/>' +
-        '<circle cx="24" cy="90" r="3" fill="#29B6F6"/><circle cx="24" cy="95" r="3" fill="#43A047"/>' +
-        '<path d="M26 78 L82 78 L92 118 L18 118 Z" fill="#F57C00"/>' +
-        '<path d="M22 96 L34 90 L46 96 L58 90 L70 96 L82 90" fill="none" stroke="#FFD54F" stroke-width="3.5" stroke-linejoin="round"/>' +
-        '<path d="M20 109 L32 103 L44 109 L56 103 L68 109 L84 103" fill="none" stroke="#E53935" stroke-width="3" stroke-linejoin="round"/>' +
-        '<ellipse cx="38" cy="120" rx="18" ry="7" fill="#7A4933"/>' +
+        '<path d="M28 46 Q18 68 17 86" stroke="#22130D" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M33 50 Q24 72 24 90" stroke="#22130D" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="17" cy="86" r="3.2" fill="#EF2B2D"/><circle cx="17" cy="91" r="3.2" fill="#FCD116"/>' +
+        '<circle cx="24" cy="90" r="3" fill="#009E49"/><circle cx="24" cy="95" r="3" fill="#FCD116"/>' +
+        '<path d="M26 78 L82 78 L92 118 L18 118 Z" fill="' + leftDress + '"/>' +
+        (isBf
+          ? '<rect x="38" y="79" width="4" height="39" fill="#FCD116"/><rect x="64" y="79" width="4" height="39" fill="#009E49"/>' +
+            '<path d="M28 80 L84 112 L78 118 L22 88 Z" fill="#EF2B2D"/>' +
+            '<path d="M26 83 L81 114" stroke="#FCD116" stroke-width="3"/>'
+          : '<path d="M28 80 L84 112 L78 118 L22 88 Z" fill="#FFD54F"/>' +
+            '<rect x="36" y="88" width="7" height="5" fill="#009E60"/><rect x="54" y="98" width="7" height="5" fill="#009E60"/>'
+        ) +
+        '<ellipse cx="38" cy="120" rx="18" ry="7" fill="' + leftSkin + '"/>' +
         '<ellipse cx="52" cy="121" rx="13" ry="6.5" fill="#FF7043"/>' +
-        '<circle cx="54" cy="48" r="26" fill="#7A4933"/>' +
-        '<path d="M28 46 Q29 18 54 17 Q79 18 80 46 Q70 30 54 30 Q38 30 28 46Z" fill="#24140E"/>' +
-        '<circle cx="29" cy="54" r="2.2" fill="#FFC83D"/>' +
+        '<ellipse cx="54" cy="48" rx="25" ry="26.5" fill="' + leftSkin + '"/>' +
+        '<path d="M29 45 Q30 18 54 17 Q78 18 79 45 Q69 29 54 29 Q39 29 29 45Z" fill="#22130D"/>' +
+        '<circle cx="29" cy="54" r="2.2" fill="#FCD116"/>' +
         '<ellipse cx="46" cy="48" rx="4.8" ry="5.4" fill="#fff"/><circle cx="47.5" cy="49" r="3.2" fill="#23120B"/><circle cx="48.5" cy="47.5" r="1.2" fill="#fff"/>' +
         '<ellipse cx="65" cy="48" rx="4.8" ry="5.4" fill="#fff"/><circle cx="66.5" cy="49" r="3.2" fill="#23120B"/><circle cx="67.5" cy="47.5" r="1.2" fill="#fff"/>' +
         '<ellipse cx="39" cy="56" rx="4.5" ry="3" fill="#E57373" opacity=".35"/>' +
         '<path d="M48 58 Q56 68 64 58 Z" fill="#7A1C1C"/>' +
       '</g>' +
 
-      /* KOFFI (à droite) */
+      /* GARÇON À DROITE : Wendpanga (Burkina : afro bouclé + boubou horizontal + grand rire) / Koffi (CI : coupe dégradée + dashiki) */
       '<g transform="translate(176, 16)">' +
-        '<path d="M24 80 L80 80 L88 120 L16 120 Z" fill="#2E9E5B"/>' +
-        '<rect x="33" y="80" width="6.5" height="40" fill="#FFC83D"/>' +
-        '<rect x="65" y="80" width="6.5" height="40" fill="#FFC83D"/>' +
-        '<path d="M42 80 L52 98 L62 80" fill="none" stroke="#FFC83D" stroke-width="4.5" stroke-linejoin="round"/>' +
+        (isBf
+          ? '<circle cx="34" cy="23" r="9.5" fill="#22130D"/><circle cx="52" cy="19" r="11" fill="#22130D"/><circle cx="70" cy="23" r="9.5" fill="#22130D"/>'
+          : ''
+        ) +
+        '<path d="M24 80 L80 80 L88 120 L16 120 Z" fill="' + rightTunic + '"/>' +
+        (isBf
+          ? '<rect x="21" y="95" width="62" height="4.5" fill="#FCD116"/><rect x="19" y="102" width="66" height="3.5" fill="#EF2B2D"/><rect x="18" y="109" width="68" height="4" fill="#FFFFFF"/>'
+          : '<rect x="33" y="80" width="6.5" height="40" fill="#FFC83D"/><rect x="65" y="80" width="6.5" height="40" fill="#FFC83D"/>'
+        ) +
+        '<path d="M42 80 L52 98 L62 80" fill="none" stroke="#FCD116" stroke-width="4.5" stroke-linejoin="round"/>' +
         '<ellipse cx="34" cy="122" rx="14" ry="7" fill="#FBC02D"/>' +
         '<path d="M22 123 L46 123" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<circle cx="52" cy="48" r="26.5" fill="#683D2A"/>' +
-        '<path d="M26 44 Q24 15 52 14 Q80 15 78 44 Q74 31 52 29 Q30 31 26 44Z" fill="#24140E"/>' +
-        '<ellipse cx="41" cy="49" rx="4.8" ry="5.4" fill="#fff"/><circle cx="39.5" cy="50" r="3.2" fill="#23120B"/><circle cx="40.5" cy="48.5" r="1.2" fill="#fff"/>' +
-        '<ellipse cx="60" cy="49" rx="4.8" ry="5.4" fill="#fff"/><circle cx="58.5" cy="50" r="3.2" fill="#23120B"/><circle cx="59.5" cy="48.5" r="1.2" fill="#fff"/>' +
-        '<ellipse cx="67" cy="57" rx="4.5" ry="3" fill="#E57373" opacity=".35"/>' +
-        '<path d="M43 59 Q51 69 59 59 Z" fill="#7A1C1C"/>' +
+        '<circle cx="52" cy="48" r="26.5" fill="' + rightSkin + '"/>' +
+        '<path d="M26 44 Q24 18 52 17 Q80 18 78 44 Q74 31 52 29 Q30 31 26 44Z" fill="#22130D"/>' +
+        '<ellipse cx="41" cy="49" rx="5.2" ry="5.6" fill="#fff"/><circle cx="39.5" cy="50" r="3.4" fill="#23120B"/><circle cx="40.5" cy="48.5" r="1.4" fill="#fff"/>' +
+        '<ellipse cx="60" cy="49" rx="5.2" ry="5.6" fill="#fff"/><circle cx="58.5" cy="50" r="3.4" fill="#23120B"/><circle cx="59.5" cy="48.5" r="1.4" fill="#fff"/>' +
+        '<path d="M43 59 Q51 70 59 59 Z" fill="#7A1C1C"/>' +
+        (isBf ? '<path d="M44.5 59.3 Q51 62 57.5 59.3 L56.5 61.5 Q51 63 45.5 61.5 Z" fill="#FFFFFF"/>' : '') +
       '</g>' +
 
       /* TABLETTE MAGIQUE AU CENTRE */
       '<g transform="translate(116, 86)">' +
         '<rect x="0" y="0" width="88" height="54" rx="9" fill="#455A75" stroke="#26264A" stroke-width="2.5"/>' +
         '<rect x="6" y="5" width="76" height="44" rx="5" fill="#81D4FA"/>' +
-        '<ellipse cx="22" cy="21" rx="6" ry="7.5" fill="#FF6B5B"/><line x1="22" y1="28.5" x2="22" y2="39" stroke="#fff" stroke-width="1.2"/>' +
-        '<ellipse cx="44" cy="18" rx="7" ry="8.5" fill="#FFC83D"/><line x1="44" y1="26.5" x2="44" y2="39" stroke="#fff" stroke-width="1.2"/>' +
-        '<ellipse cx="66" cy="22" rx="6" ry="7.5" fill="#8A63F0"/><line x1="66" y1="29.5" x2="66" y2="39" stroke="#fff" stroke-width="1.2"/>' +
+        '<ellipse cx="22" cy="21" rx="6" ry="7.5" fill="#EF2B2D"/><line x1="22" y1="28.5" x2="22" y2="39" stroke="#fff" stroke-width="1.2"/>' +
+        '<ellipse cx="44" cy="18" rx="7" ry="8.5" fill="#FCD116"/><line x1="44" y1="26.5" x2="44" y2="39" stroke="#fff" stroke-width="1.2"/>' +
+        '<ellipse cx="66" cy="22" rx="6" ry="7.5" fill="#009E49"/><line x1="66" y1="29.5" x2="66" y2="39" stroke="#fff" stroke-width="1.2"/>' +
         '<circle cx="33" cy="32" r="4.5" fill="#2FBF71"/><circle cx="55" cy="33" r="4.5" fill="#EC407A"/>' +
-        '<rect x="-5" y="18" width="11" height="14" rx="5.5" fill="#7A4933"/>' +
-        '<rect x="82" y="18" width="11" height="14" rx="5.5" fill="#683D2A"/>' +
+        '<rect x="-5" y="18" width="11" height="14" rx="5.5" fill="' + leftSkin + '"/>' +
+        '<rect x="82" y="18" width="11" height="14" rx="5.5" fill="' + rightSkin + '"/>' +
       '</g>' +
     '</svg>';
   }
 
   function crewHtml() {
-    return '<div class="crew">' + CHARS.map(function (c) { return charSvg(c); }).join('') + '</div>';
+    var list = getActiveChars();
+    return '<div class="crew">' + list.map(function (c) {
+      return '<div class="crew-item">' + charSvg(c) + '<span class="crew-name">' + c.name + '</span></div>';
+    }).join('') + '</div>';
   }
   function crewIcon() {
-    return '<div class="fr-avatars">' + [CHARS[0], CHARS[1], CHARS[2]].map(function (c) { return charSvg(c); }).join('') + '</div>';
+    var list = getActiveChars();
+    return '<div class="fr-avatars">' + [list[0], list[1], list[2]].map(function (c) { return charSvg(c); }).join('') + '</div>';
   }
 
   /* =========================================================
-     AUDIO : EFFETS SONORES + MUSIQUE DE FOND AFRICAINE DOUCE
-     (Balafon / Kalimba pentatonique + Djembé léger)
+     AUDIO : EFFETS SONORES + MUSIQUE DE FOND AU BALAFON
      ========================================================= */
   var audioCtx = null;
   var sound = true;
@@ -670,7 +1304,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 
   try { stars = parseInt(localStorage.getItem('pm-stars') || '0', 10) || 0; } catch (e) {}
 
-  /* Générateur aléatoire haute entropie (crypto.getRandomValues avec repli sécurisé) */
+  /* Générateur aléatoire haute entropie */
   function randInt(max) {
     if (max <= 1) return 0;
     if (window.crypto && window.crypto.getRandomValues) {
@@ -697,7 +1331,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 
   function pick(a) { return a[randInt(a.length)]; }
 
-  /* Système de paquet mélangé (shuffle-bag) persistant d'une partie à l'autre */
+  /* Système de paquet mélangé (shuffle-bag) persistant */
   var decks = {};
   var lastKeyByMode = {};
 
@@ -723,16 +1357,31 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
     return '<svg class="balloon" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="28" rx="24" ry="26" fill="' + hex + '"/><ellipse cx="21" cy="18" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(-20 21 18)"/><polygon points="30,53 25,61 35,61" fill="' + hex + '"/><path d="M30 61c-6 6 6 10 0 18" fill="none" stroke="#26264A" stroke-width="2" stroke-linecap="round"/></svg>';
   }
 
-  function topBar(inGame) {
-    var left = inGame ? '<button class="round-btn" id="home" aria-label="Menu">' + ICON_BACK + '</button>' : '<span class="round-btn" style="visibility:hidden"></span>';
+  function topBar(inGame, isCountrySelect) {
+    var left = '';
+    if (isCountrySelect) {
+      left = '<div class="score">' + STAR + '<span id="sc">' + stars + '</span></div>';
+    } else if (inGame) {
+      left = '<button class="round-btn" id="home" aria-label="Menu">' + ICON_BACK + '</button>';
+    } else {
+      var cData = COUNTRY_DATA[country];
+      left = '<button class="country-pill" id="changeCountry" aria-label="Changer de pays">' +
+        flagSvg(country, 'flag-mini') +
+        '<span>' + cData.shortName + '</span>' +
+      '</button>';
+    }
+
     var mid = '';
-    if (inGame) {
+    if (isCountrySelect) {
+      mid = '';
+    } else if (inGame) {
       mid = '<div class="dots">';
       for (var i = 0; i < ROUNDS; i++) mid += '<span class="dot ' + (i < round ? 'done' : (i === round ? 'now' : '')) + '"></span>';
       mid += '</div>';
     } else {
       mid = '<div class="score">' + STAR + '<span id="sc">' + stars + '</span></div>';
     }
+
     var right = '<div class="bar-group">' +
       '<button class="round-btn ' + (musicOn ? 'active-music' : '') + '" id="mus" aria-label="Musique africaine">' + (musicOn ? ICON_MUS_ON : ICON_MUS_OFF) + '</button>' +
       '<button class="round-btn" id="snd" aria-label="Effets sonores">' + (sound ? ICON_SPK : ICON_OFF) + '</button>' +
@@ -743,6 +1392,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
   function bindBar() {
     var h = document.getElementById('home');
     if (h) h.onclick = showHome;
+
+    var cc = document.getElementById('changeCountry');
+    if (cc) cc.onclick = function () {
+      playPopSound();
+      showCountrySelect();
+    };
 
     document.getElementById('mus').onclick = function () {
       getAudio();
@@ -763,8 +1418,91 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
     };
   }
 
+  /* =========================================================
+     ÉCRAN DE SÉLECTION DU PAYS DE RÉSIDENCE
+     ========================================================= */
+  function showCountrySelect() {
+    clearTimeout(timer);
+    locked = false;
+    document.body.classList.remove('theme-bf', 'theme-ci');
+
+    var bfChars = COUNTRY_DATA.bf.chars;
+    var ciChars = COUNTRY_DATA.ci.chars;
+
+    var html = topBar(false, true) +
+      '<main class="country-screen">' +
+        '<div class="country-header">' +
+          '<h1>Petits Malins</h1>' +
+          '<p>Où habites-tu ? Choisis ton pays !</p>' +
+        '</div>' +
+        '<div class="country-cards">' +
+          '<button class="country-card bf-card" data-country="bf" aria-label="Burkina Faso">' +
+            '<div class="country-info">' +
+              '<div class="flag-wrap">' +
+                flagSvg('bf', 'flag-big') +
+                '<span class="country-name">Burkina Faso</span>' +
+              '</div>' +
+              '<span class="country-sub">Avec Wendyam, Wendpanga, Bibata et Sibiri</span>' +
+            '</div>' +
+            '<div class="country-avatars">' +
+              charSvg(bfChars[0]) +
+              charSvg(bfChars[1]) +
+            '</div>' +
+          '</button>' +
+
+          '<button class="country-card ci-card" data-country="ci" aria-label="Côte d\'Ivoire">' +
+            '<div class="country-info">' +
+              '<div class="flag-wrap">' +
+                flagSvg('ci', 'flag-big') +
+                '<span class="country-name">Côte d\'Ivoire</span>' +
+              '</div>' +
+              '<span class="country-sub">Avec Awa, Koffi, Adjoua et Yao</span>' +
+            '</div>' +
+            '<div class="country-avatars">' +
+              charSvg(ciChars[0]) +
+              charSvg(ciChars[1]) +
+            '</div>' +
+          '</button>' +
+        '</div>' +
+      '</main>' +
+      '<p class="foot">Tu pourras changer de pays à tout moment en haut de l’écran.</p>';
+
+    app.innerHTML = html;
+    bindBar();
+
+    Array.prototype.forEach.call(app.querySelectorAll('.country-card'), function (card) {
+      card.onclick = function () {
+        var chosen = card.getAttribute('data-country');
+        selectCountry(chosen);
+      };
+    });
+  }
+
+  function selectCountry(code) {
+    country = code;
+    try { localStorage.setItem('pm-country', code); } catch (e) {}
+    /* Réinitialiser les paquets spécifiques aux personnages et encouragements lors du changement de pays */
+    delete decks['amis'];
+    delete decks['praise'];
+    delete lastKeyByMode['amis'];
+    delete lastKeyByMode['praise'];
+    applyCountryTheme();
+    playWinSound();
+    showHome();
+  }
+
+  /* =========================================================
+     ACCUEIL PRINCIPAL ADAPTÉ AU PAYS
+     ========================================================= */
   function showHome() {
-    clearTimeout(timer); locked = false;
+    if (!country) {
+      return showCountrySelect();
+    }
+    applyCountryTheme();
+    clearTimeout(timer);
+    locked = false;
+
+    var cData = COUNTRY_DATA[country];
     var tiles = [
       { m: 'couleurs', c: 't-col', label: 'Couleurs', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="34" cy="32" r="24" fill="#E53935"/><circle cx="66" cy="32" r="24" fill="#FDD835" opacity=".95"/><circle cx="50" cy="54" r="24" fill="#1E88E5" opacity=".95"/></svg>' },
       { m: 'compter', c: 't-cnt', label: 'Compter', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><g transform="translate(14,0) scale(.8)"><ellipse cx="30" cy="28" rx="24" ry="26" fill="#FF6B5B"/><path d="M30 54c-6 8 6 12 0 24" fill="none" stroke="#fff" stroke-width="3"/></g><g transform="translate(46,6) scale(.8)"><ellipse cx="30" cy="28" rx="24" ry="26" fill="#FFC83D"/><path d="M30 54c-6 8 6 12 0 24" fill="none" stroke="#fff" stroke-width="3"/></g></svg>' },
@@ -772,10 +1510,11 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
       { m: 'lettres', c: 't-let', label: 'Lettres', svg: '<svg viewBox="0 0 100 80" aria-hidden="true"><text x="50" y="62" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="64" fill="#fff">Aa</text></svg>' },
       { m: 'amis', c: 't-fr', label: 'Mes amis', svg: crewIcon() }
     ];
-    var html = topBar(false) +
+
+    var html = topBar(false, false) +
       '<main>' +
       '<div class="hero-card">' +
-      '<div class="hello"><h1>Petits Malins</h1><p>Choisis un jeu pour apprendre en t\'amusant !</p></div>' +
+      '<div class="hello"><h1>Petits Malins</h1><p>Joue avec ' + cData.heroLead + ' et leurs amis !</p></div>' +
       heroSceneSvg() +
       crewHtml() +
       '</div>' +
@@ -783,7 +1522,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
     tiles.forEach(function (t) {
       html += '<button class="tile ' + t.c + '" data-m="' + t.m + '">' + t.svg + '<span>' + t.label + '</span></button>';
     });
-    html += '</div></main><p class="foot">Pour les parents : 5 questions joyeuses par jeu, avec une douce mélodie de balafon.</p>';
+    html += '</div></main><p class="foot">' + cData.footNote + '</p>';
     app.innerHTML = html;
     bindBar();
     Array.prototype.forEach.call(app.querySelectorAll('.tile'), function (b) {
@@ -795,6 +1534,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 
   function makeQuestion() {
     var i, others, correct, pool;
+    var cData = COUNTRY_DATA[country];
+    var activeChars = cData.chars;
+
     if (mode === 'couleurs') {
       correct = drawFromDeck('couleurs', COLORS, function (c) { return c.id; });
       others = shuffle(COLORS.filter(function (c) { return c.id !== correct.id; })).slice(0, 2);
@@ -812,7 +1554,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
         prompt: 'Où se trouve ' + correct.say + ' ?',
         stage: '',
         correct: correct.id,
-        choices: shuffle([correct].concat(others)).map(function (c) { return { id: c.id, html: '<svg viewBox="0 0 100 100" fill="#8A63F0" stroke="#5B3BC4" stroke-width="4" stroke-linejoin="round">' + c.svg + '</svg>' }; })
+        choices: shuffle([correct].concat(others)).map(function (c) { return { id: c.id, html: '<svg viewBox="0 0 100 100" fill="var(--grape)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round">' + c.svg + '</svg>' }; })
       };
     }
     if (mode === 'lettres') {
@@ -826,26 +1568,44 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
       };
     }
     if (mode === 'amis') {
-      correct = drawFromDeck('amis', CHARS, function (c) { return c.id; });
-      others = shuffle(CHARS.filter(function (c) { return c.id !== correct.id; })).slice(0, 2);
+      /* Alterne entre question sur la tenue traditionnelle et reconnaissance par prénom */
+      var friendTasks = [];
+      activeChars.forEach(function (ch) {
+        friendTasks.push({ char: ch, askName: false });
+        friendTasks.push({ char: ch, askName: true });
+      });
+      var task = drawFromDeck('amis', friendTasks, function (t) { return t.char.id + '-' + (t.askName ? 'n' : 'o'); });
+      correct = task.char;
+      others = shuffle(activeChars.filter(function (c) { return c.id !== correct.id; })).slice(0, 2);
       var ids = shuffle([correct].concat(others));
+      var promptText = task.askName
+        ? 'Où est ' + correct.name + ' ?'
+        : cData.outfitQuestionPrefix + correct.outfitLabel + ' ?';
+
       return {
-        prompt: 'Quel enfant porte une tenue ' + correct.outfitLabel + ' ?',
+        prompt: promptText,
         stage: '',
         correct: correct.id,
         charObj: correct,
-        choices: ids.map(function (c) { return { id: c.id, cls: 'char', html: charSvg(c) }; })
+        choices: ids.map(function (c) {
+          return {
+            id: c.id,
+            cls: 'char',
+            html: charSvg(c) + (task.askName ? '' : '<span class="char-tag">' + c.name + '</span>')
+          };
+        })
       };
     }
-    /* Paquet combiné nombre + type (enfants ou ballons) */
+
+    /* Mode Compter */
     var countCombos = [];
     [1, 2, 3, 4, 5].forEach(function (num) {
       countCombos.push({ n: num, kids: true });
       countCombos.push({ n: num, kids: false });
     });
     var combo = drawFromDeck('compter', countCombos, function (item) { return item.n + '-' + (item.kids ? 'k' : 'b'); });
-    var n = combo.n, kids = combo.kids, stage = '', cols = shuffle(['#FF6B5B', '#FFC83D', '#2F9BF0', '#2FBF71', '#8A63F0']), crew = shuffle(CHARS);
-    for (i = 0; i < n; i++) stage += '<button class="balloon-btn" style="width:auto" aria-label="' + (kids ? 'enfant' : 'ballon') + '">' + (kids ? charSvg(crew[i], 'balloon') : balloon(cols[i])) + '</button>';
+    var n = combo.n, kids = combo.kids, stage = '', cols = shuffle(['#EF2B2D', '#FCD116', '#009E49', '#2F9BF0', '#8A63F0']), crew = shuffle(activeChars);
+    for (i = 0; i < n; i++) stage += '<button class="balloon-btn" style="width:auto" aria-label="' + (kids ? crew[i].name : 'ballon') + '">' + (kids ? charSvg(crew[i], 'balloon') : balloon(cols[i])) + '</button>';
     pool = [1, 2, 3, 4, 5].filter(function (x) { return x !== n; });
     others = shuffle(pool).slice(0, 2);
     return {
@@ -861,7 +1621,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
     locked = false;
     q = makeQuestion();
     var stageCls = (mode === 'compter' && Number(q.correct) >= 4) ? 'stage many' : 'stage';
-    var html = topBar(true) + '<main><div class="ask"><div class="say"><p>' + q.prompt + '</p></div>' +
+    var html = topBar(true, false) + '<main><div class="ask"><div class="say"><p>' + q.prompt + '</p></div>' +
       (q.stage ? '<div class="' + stageCls + '" id="stage">' + q.stage + '</div>' : '') + '</div><div class="answers">';
     q.choices.forEach(function (c) {
       html += '<button class="ans ' + (c.cls || '') + '" data-id="' + c.id + '"' + (c.style ? ' style="' + c.style + '"' : '') + ' aria-label="' + c.id + '">' + c.html + '</button>';
@@ -884,8 +1644,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
       locked = true; btn.classList.add('ok');
       stars++; saveStars(); round++;
       playWinSound();
-      var who = (mode === 'amis' && q.charObj) ? q.charObj : pick(CHARS);
-      var word = drawFromDeck('praise', PRAISE, function (w) { return w; });
+      var cData = COUNTRY_DATA[country];
+      var who = (mode === 'amis' && q.charObj) ? q.charObj : pick(cData.chars);
+      var word = drawFromDeck('praise', cData.praise, function (w) { return w; });
       var pop = document.createElement('div'); pop.className = 'pop';
       pop.innerHTML = '<div class="pop-in"><div class="bubble">' + word + '</div>' + charSvg(who) + STAR + '</div>';
       document.body.appendChild(pop);
@@ -899,15 +1660,18 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 
   function finish() {
     playFinishSound();
+    var cData = COUNTRY_DATA[country];
     var row = ''; for (var i = 0; i < ROUNDS; i++) row += STAR;
-    app.innerHTML = topBar(true).replace(/<div class="dots">[\s\S]*?<\/div>/, '<div class="score">' + STAR + '<span>' + stars + '</span></div>') +
-      '<main class="finish"><h2>Bravo !</h2><div class="row">' + row + '</div><div class="kids">' + shuffle(CHARS).slice(0, 4).map(function (c) { return charSvg(c); }).join('') + '</div><button class="big" id="again2">Rejouer</button><button class="big alt" id="menu">Autre jeu</button></main>';
+    var winTitle = country === 'bf' ? 'Barké ! Bravo !' : 'Bravo !';
+    app.innerHTML = topBar(true, false).replace(/<div class="dots">[\s\S]*?<\/div>/, '<div class="score">' + STAR + '<span>' + stars + '</span></div>') +
+      '<main class="finish"><h2>' + winTitle + '</h2><div class="row">' + row + '</div><div class="kids">' + shuffle(cData.chars).slice(0, 4).map(function (c) { return charSvg(c); }).join('') + '</div><button class="big" id="again2">Rejouer</button><button class="big alt" id="menu">Autre jeu</button></main>';
     bindBar();
     document.getElementById('again2').onclick = function () { start(mode); };
     document.getElementById('menu').onclick = showHome;
   }
 
-  showHome();
+  /* Démarrage sur l'écran de choix du pays (ou accueil si déjà choisi, avec bouton de changement rapide) */
+  showCountrySelect();
 })();
 </script>
 
